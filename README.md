@@ -9,7 +9,7 @@
 Overlay et dashboard pour League of Legends : sélection des champions, stats en partie,
 bilan de fin de partie, builds high-elo, clips et bien plus, au même endroit.
 
-![Version](https://img.shields.io/badge/version-0.2.8-blueviolet)
+![Version](https://img.shields.io/badge/version-0.3.0-blueviolet)
 ![Plateforme](https://img.shields.io/badge/plateforme-Windows-0078D6)
 ![Electron](https://img.shields.io/badge/Electron-44-47848F)
 ![Licence](https://img.shields.io/badge/licence-propriétaire-lightgrey)
@@ -38,6 +38,9 @@ et comment ta session se déroule.
 - **Recherche d'un joueur** (`Pseudo#TAG`) et clic sur un joueur d'une partie pour ouvrir son profil.
 - **Comptes détectés** : chaque compte connecté sur ce PC reste consultable, même hors connexion.
 - **Classement** Challenger, Grand Maître et Maître, et **Pros** avec leurs comptes SoloQ.
+- **Champions et Matchups** : tier list du patch, duels entre champions et répartition de tous les adversaires.
+- **Esport** : matchs en direct et résultats, plateau suisse et tableau final du tournoi en cours.
+- **Favoris** et **thème clair ou sombre**.
 
 ### Avant la partie
 - **Sélection des champions** : rang, maîtrise et winrate des joueurs des deux équipes.
@@ -56,11 +59,11 @@ et comment ta session se déroule.
 
 ### Builds
 - **Onglet Builds** : runes, objets, ordre de montée des sorts et winrates par champion et par rôle.
-- **Données high-elo** (Master, Grandmaster, Challenger) générées automatiquement toutes les 8 h.
+- **Données high-elo** (Master, Grandmaster, Challenger) tirées des parties analysées par le crawler de Trackr.
 - **Set d'objets** créé directement dans la boutique du jeu.
 
 ### Outils
-- **Clips** : capture d'événements ou de parties entières, lecture dans le dashboard.
+- **Clips** : capture d'événements ou de parties entières, lecture dans le dashboard, trajet de la souris en option.
 - **Discord Rich Presence** : affiche l'état de ta partie, la version de Trackr et un lien vers le site.
 - **Export / import des réglages** pour changer de machine sans tout reconfigurer.
 - **Mises à jour automatiques** depuis l'application.
@@ -74,8 +77,7 @@ et comment ta session se déroule.
 Les données sont stockées dans `%APPDATA%\Trackr`, les logs dans `%APPDATA%\Trackr\logs\trackr.log`.
 Détails, mises à jour et dépannage : [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
-> Une clé Riot API est **optionnelle** et reste locale. Sans elle, le dashboard et les infos
-> de base fonctionnent ; les rangs et maîtrises détaillés ne sont pas disponibles.
+> Aucune clé Riot API n'est à fournir. Les rangs et maîtrises détaillés des autres joueurs ne sont pas disponibles.
 
 ## Données et automatisation
 
@@ -83,7 +85,7 @@ Le crawler de Trackr analyse des parties classées Solo/Duo et publie ses donné
 `crawler-data` de [`KIZAFOX/trackr`](https://github.com/KIZAFOX/trackr) :
 
 - **Benchmarks** (`benchmarks.json`) : moyennes par rôle et par rang, affichées dans l'overlay.
-- **Champions** (`champions.json`, `champions/<id>.json`) : stats par rôle, matchups, synergies et builds,
+- **Champions** (`champions/index.json`, `champions/<id>.json`) : stats par rôle, matchups, synergies et builds,
   utilisés par l'onglet Builds et l'aide aux compétences.
 
 Trackr télécharge ces fichiers, les met en cache localement et continue de fonctionner hors ligne.
@@ -91,7 +93,7 @@ Trackr télécharge ces fichiers, les met en cache localement et continue de fon
 ## Statistiques d'usage anonymes
 
 Trackr envoie, au plus toutes les 6 h, un ping anonyme (identifiant aléatoire, version, système, région, options
-activées, pages ouvertes sans ce qu'elles affichent) pour que le développeur sache combien de personnes l'utilisent. Jamais de pseudo, de parties, de clips ni de
+activées, pages ouvertes sans ce qu'elles affichent, compteurs de bon fonctionnement comme le temps de lancement et les plantages) pour que le développeur sache combien de personnes l'utilisent. Jamais de pseudo, de parties, de clips ni de
 clé API. Désactivable dans **Réglages → Statistiques d'usage anonymes**.
 
 ## Respect du jeu et de Riot

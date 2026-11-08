@@ -2,7 +2,7 @@
   "name": "trackr",
   "productName": "Trackr",
   "author": "KIZAFOX",
-  "version": "0.2.9",
+  "version": "0.3.0",
   "description": "Trackr, compagnon gratuit pour League of Legends : champ select, tableau de bord, overlay en partie.",
   "license": "UNLICENSED",
   "private": true,
@@ -21,7 +21,8 @@
   },
   "dependencies": {
     "electron-log": "^5.4.4",
-    "electron-updater": "^6.8.9"
+    "electron-updater": "^6.8.9",
+    "koffi": "^3.3.7"
   },
   "devDependencies": {
     "dotenv": "^18.0.8",
