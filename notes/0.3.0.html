@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackr 0.3.0 · Notes de version de Trackr</title>
+<meta name="description" content="Trackr 0.3.0 : ce qui change dans Trackr.">
+<link rel="icon" href="../logo.png">
+<meta name="theme-color" content="#0b0b12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0b12;--surface:#14141d;--raised:#1c1c29;
+  --line:rgba(176,184,255,.09);--line-strong:rgba(176,184,255,.16);--edge:#2a2b41;
+  --text:#f2f3fb;--soft:#c0c3d6;--muted:#9699b0;
+  --accent:#5865f2;--accent-hover:#6b77f5;--accent-text:#8f99ff;
+  --win:#3ddc84;--loss:#ff6b6b;--ally:#5aa9f2;--gold:#f2c14e;
+  --font:'Sofia Sans',system-ui,'Segoe UI',sans-serif
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--bg);overflow-x:clip}
+body{overflow-x:clip;color:var(--text);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg,video{display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff}
+.skip:focus{top:12px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:650 15px/1 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn.alt{background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.alt:hover{background:#262637}
+.btn svg{width:18px;height:18px}
+
+.site-head{border-bottom:1px solid var(--line)}
+.site-head .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.site-nav{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
+.site-nav a{color:var(--soft);text-decoration:none;white-space:nowrap}
+.site-nav a:hover{color:var(--text)}
+.head-side{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--soft)}
+.icon-btn:hover{background:#262637;color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu nav{position:absolute;right:0;top:52px;z-index:15;display:grid;min-width:230px;padding:8px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong),0 24px 56px rgba(4,4,10,.7)}
+.menu nav a{padding:11px 12px;border-radius:8px;color:var(--soft);font-weight:600;text-decoration:none}
+.menu nav a:hover{background:var(--raised);color:var(--text)}
+@media(max-width:1100px){.site-nav{display:none}.menu{display:block}}
+
+footer{margin-top:0;border-top:1px solid var(--line);padding:44px 0 40px;color:var(--muted);font-size:15px}
+.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:40px}
+.foot-about .brand{color:var(--text);font-size:18px}
+.foot-about p{margin:14px 0 18px;max-width:34ch}
+.socials{display:flex;flex-wrap:wrap;gap:8px}
+.discord-btn{min-height:44px;padding:0 14px}
+.discord-btn svg{color:var(--accent-text)}
+.foot-col h3{margin-bottom:8px;color:var(--text);font-size:15px;font-weight:700}
+.foot-col ul{list-style:none;padding:0}
+.foot-col a{display:inline-block;padding:5px 0;color:var(--soft);text-decoration:none}
+.foot-col a:hover,.foot-line a:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.foot-badge{margin-left:8px;padding:2px 7px;border-radius:5px;background:var(--raised);color:var(--accent-text);font-size:13px;font-weight:650}
+.foot-badge:empty{display:none}
+.foot-line{display:flex;justify-content:space-between;gap:24px 56px;margin-top:36px;padding-top:22px;border-top:1px solid var(--line);font-size:14px}
+.legal{max-width:78ch}
+.foot-line span{flex:none}
+.footer-name{color:var(--text);font-weight:650;text-decoration:none}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-about{grid-column:1/-1}.foot-line{flex-direction:column}}
+@media(max-width:640px){.wrap{padding:0 20px}.foot-col a{padding:10px 0}}
+@media(max-width:380px){.site-head .wrap{gap:12px}.head-side .icon-btn.discord{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.page{max-width:824px;padding-top:36px}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;font-size:15px;color:var(--muted)}
+.crumbs li+li::before{content:"›";margin-right:6px}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{color:var(--text);text-decoration:underline}
+.crumbs [aria-current]{color:var(--text)}
+.page>header{padding:20px 0 32px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(38px,6vw,60px);font-weight:700;line-height:1.02;letter-spacing:-.038em;text-wrap:balance}
+time{display:block;margin-top:12px;color:var(--muted)}
+.lead{margin-top:14px;max-width:56ch;color:var(--soft);font-size:19px;line-height:1.45}
+article{padding:32px 0 48px;color:var(--soft)}
+article h2{margin:44px 0 12px;color:var(--text);font-size:30px;font-weight:700;line-height:1.12;letter-spacing:-.022em}
+article>h2:first-child{margin-top:0}
+article h3{margin:28px 0 8px;color:var(--text);font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+article p,article ul{margin:0 0 16px}
+article ul{padding-left:22px}
+article li{margin-bottom:8px}
+article strong{color:var(--text);font-weight:650}
+article a{color:var(--accent-text);text-underline-offset:3px;overflow-wrap:anywhere}
+code{padding:1px 6px;border-radius:5px;background:var(--raised);font:500 .9em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px 0 64px;border-top:1px solid var(--line)}
+.pager a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-text);font-weight:600;text-decoration:none}
+.pager a:hover{text-decoration:underline;text-underline-offset:4px}
+.releases{display:grid;gap:12px;list-style:none;padding:28px 0 40px}
+.release{display:grid;grid-template-columns:160px 1fr;gap:6px 24px;padding:22px 24px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;transition:background .15s}
+.release:hover{background:var(--raised)}
+.release .num{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.025em}
+.release time{margin-top:4px;font-size:15px}
+.release .what{color:var(--muted);font-size:16px}
+.release .names{margin-top:4px;color:var(--soft)}
+.tag{display:inline-block;margin-left:10px;padding:3px 8px;border-radius:5px;background:var(--accent);color:#fff;font-size:13px;font-weight:650;line-height:1.3;letter-spacing:0;vertical-align:middle}
+.note{padding-bottom:64px;color:var(--muted);font-size:16px}
+.help .release{grid-template-columns:1fr}
+.help .num{font-size:22px}
+@media (max-width:560px){.release{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="site-head">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../logo.png" alt="" width="30" height="30">Trackr</a>
+    <nav class="site-nav" aria-label="Site"><a href="../#champ-select">Champ select</a><a href="../#builds">Builds</a><a href="../#en-jeu">En jeu</a><a href="../#tableau-de-bord">Après la partie</a><a href="../#clips">Clips</a><a href="../#installation">Installation</a><a href="../notes/">Notes de version</a></nav>
+    <div class="head-side">
+      <a class="icon-btn discord" href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer" aria-label="Serveur Discord de Trackr"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+      <a class="btn alt" href="https://github.com/KIZAFOX/trackr/releases/latest">Télécharger</a>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="../#champ-select">Champ select</a><a href="../#builds">Builds</a><a href="../#en-jeu">En jeu</a><a href="../#tableau-de-bord">Après la partie</a><a href="../#clips">Clips</a><a href="../#installation">Installation</a><a href="../notes/">Notes de version</a></nav>
+      </details>
+    </div>
+  </div>
+</div>
+<main class="wrap page" id="contenu">
+  <nav class="crumbs" aria-label="Fil d'Ariane"><ol><li><a href="../">Accueil</a></li><li><a href="./">Notes de version</a></li><li aria-current="page">0.3.0</li></ol></nav>
+  <header>
+    <h1>Trackr 0.3.0</h1>
+    <time datetime="2026-11-08">8 novembre 2026</time>
+  </header>
+  <article>
+<p>Trackr 0.3.0 apporte 5 nouveautés et 5 corrections.</p>
+<h2>Changements</h2>
+<ul>
+  <li><strong>Plus de renvoi vers une clé Riot</strong> : plusieurs messages demandaient d'ajouter une clé dans Réglages → Compte, un réglage qui n'existe pas. Ils sont retirés ou reformulés : la page Partie en cours dit simplement que les rangs des autres joueurs ne sont pas disponibles, et la recherche d'un joueur demande d'ouvrir le client League.</li>
+</ul>
+<h2>Nouveautés</h2>
+<h3>Ta souris sur tes clips</h3>
+<p>Active Réglages → Clips → Souris pour enregistrer le curseur et les clics pendant la partie. Le lecteur dessine alors le trajet, les clics (bleu à gauche, rouge à droite) et le curseur sur la vidéo. Chaque élément se masque séparément, une bande montre les moments où tu cliques le plus, et les boutons ou les touches <code>,</code> et <code>.</code> passent de clic en clic. Seule la fenêtre du jeu au premier plan est relevée, jamais le clavier. Ces données restent sur ton PC et sont supprimées avec la dernière vidéo de la partie. Désactivé par défaut.</p>
+<h3>Graphe de la partie</h3>
+<p>Depuis le lecteur, affiche tout le trajet de ta souris sur une partie, ou un passage choisi avec les curseurs ou d'un clic sur un kill, une mort ou un assist. Sur un passage court, les clics sont numérotés et « Rejouer » redessine le trajet à vitesse réelle. Il indique les clics gauche et droit, les clics par seconde, la distance parcourue et l'efficacité : la ligne droite entre deux clics comparée au trajet vraiment fait.</p>
+<h3>Overlay en normale Draft et en partie personnalisée</h3>
+<p>L'overlay en jeu s'affichait seulement en classée Solo/Duo et Flex. Il apparaît maintenant aussi en normale Draft et en partie personnalisée, outil d'entraînement compris.</p>
+<h3>Rang visé</h3>
+<p>Sur le tableau de bord, sous ta courbe de LP, choisis un rang (jusqu'à Maître) et Trackr affiche deux chiffres côte à côte : le minimum (que des victoires d'affilée) et le nombre de parties à ton rythme, calculé sur tes 20 dernières parties classées de la file : taux de victoire, LP moyens gagnés et perdus. Si tu perds des LP en moyenne, il indique le taux de victoire à dépasser pour monter. Le calcul utilise les LP notés par Trackr en fin de partie, il en faut au moins 5 avec une victoire et une défaite. Un gain ou une perte anormale (par exemple +42 au milieu de +20, quand une partie jouée sans Trackr se retrouve comptée dans la suivante) est écarté des moyennes.</p>
+<h3>Pros : filtre par champion</h3>
+<p>Tape un champion pour voir les pros qui le jouent, les plus assidus d'abord, avec ce champion mis en avant sur leur carte. Seuls les 10 champions les plus joués de chaque pro sont connus.</p>
+<h2>Corrections</h2>
+<ul>
+  <li><strong>Clips perdus à cause d'un à-coup du jeu</strong> : quand le jeu ne répondait pas pendant 2 secondes (chargement, baisse de FPS), Trackr croyait la partie finie et arrêtait l'enregistrement, puis la reprise pouvait être coupée par cet arrêt : le reste de la partie n'était pas filmé. Il faut maintenant 3 essais ratés d'affilée pour finir une partie, et une reprise attend que l'arrêt soit terminé. L'overlay se cache toujours dès que le jeu ne répond plus et revient avec lui.</li>
+  <li><strong>Disque plein pendant une partie entière</strong> : l'écriture de la vidéo pouvait ouvrir une fenêtre d'erreur en pleine partie, puis bloquer la fin de l'enregistrement. L'erreur est maintenant notée dans le journal, sans fenêtre, et ce qui a déjà été écrit est gardé.</li>
+  <li><strong>Enregistrement interrompu</strong> : si l'enregistrement s'était déjà arrêté tout seul, la fin de partie restait bloquée et le clip en attente était perdu. Elle se termine maintenant normalement.</li>
+  <li><strong>Présence Discord</strong> : l'identifiant de l'application Discord n'était pas copié dans l'installeur, ce qui empêchait la présence de marcher dans Trackr installé.</li>
+  <li><strong>Fichier de réglages abîmé</strong> : Trackr repartait des réglages par défaut en écrasant l'ancien fichier, et réactivait les statistiques d'usage même si tu les avais coupées. L'ancien fichier est maintenant gardé à côté (<code>settings.json.corrompu-…</code>), et les statistiques restent coupées jusqu'à ce que tu les réactives.</li>
+</ul>
+<p>Téléchargement et notes complètes : <a href="https://github.com/KIZAFOX/trackr/releases/tag/v0.3.0">https://github.com/KIZAFOX/trackr/releases/tag/v0.3.0</a></p>
+  </article>
+  <nav class="pager" aria-label="Autres versions">
+    <a href="0.2.9.html">← 0.2.9</a>
+    <a href="./">Toutes les versions</a>
+  </nav>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-about">
+        <a class="brand" href="../"><img src="../logo.png" alt="" width="30" height="30">Trackr</a>
+        <p>L'application Windows gratuite qui t'accompagne du champ select au dernier clip.</p>
+        <div class="socials">
+          <a class="btn alt discord-btn" href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+          <a class="icon-btn" href="https://x.com/TrackrGG" target="_blank" rel="noreferrer" aria-label="Trackr sur X (@TrackrGG)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/KIZAFOX/trackr" target="_blank" rel="noreferrer" aria-label="Trackr sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h3>Découvrir</h3>
+        <ul>
+          <li><a href="../#champ-select">Champ select</a></li>
+          <li><a href="../#builds">Builds</a></li>
+          <li><a href="../#tableau-de-bord">Tableau de bord</a></li>
+          <li><a href="../#classement">Classement</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Trackr</h3>
+        <ul>
+          <li><a href="https://github.com/KIZAFOX/trackr/releases/latest" target="_blank" rel="noreferrer">Télécharger</a></li>
+          <li><a href="../notes/">Notes de version</a></li>
+          <li><a href="../#installation">Installation</a></li>
+          <li><a href="https://github.com/KIZAFOX/trackr" target="_blank" rel="noreferrer">Code et versions</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>Aide</h3>
+        <ul>
+          <li><a href="../aide/faq.html">FAQ</a></li>
+          <li><a href="../aide/contact.html">Contact</a></li>
+          <li><a href="../aide/confidentialite.html">Confidentialité</a></li>
+          <li><a href="../aide/conditions.html">Conditions d'utilisation</a></li>
+          <li><a href="../aide/mentions-legales.html">Mentions légales</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-line">
+      <p class="legal">Trackr n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de personnes officiellement impliquées dans la production ou la gestion de League of Legends. League of Legends et Riot Games sont des marques ou des marques déposées de Riot Games, Inc.</p>
+      <span>Trackr, par <a class="footer-name" href="https://twitter.com/KIZAFOX" target="_blank" rel="noreferrer">KIZAFOX</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

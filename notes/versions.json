@@ -2,6 +2,22 @@
   "note": "Les versions 0.1.0 à 0.1.9 sont sorties sans notes de version.",
   "entries": [
     {
+      "path": "notes/0.3.0.html",
+      "version": "0.3.0",
+      "title": "Trackr 0.3.0",
+      "date": "2026-11-08",
+      "counts": {
+        "new": 5,
+        "other": 1,
+        "fixed": 5
+      },
+      "highlights": [
+        "Ta souris sur tes clips",
+        "Graphe de la partie",
+        "Overlay en normale Draft et en partie personnalisée"
+      ]
+    },
+    {
       "path": "notes/0.2.9.html",
       "version": "0.2.9",
       "title": "Trackr 0.2.9",

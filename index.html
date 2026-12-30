@@ -4,379 +4,707 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trackr · Overlay League of Legends</title>
-<meta name="description" content="Trackr affiche rang, maîtrise et winrate en champ select, ton tableau de bord avec une note sur 100 par partie, les builds par champion, le classement et les pros. Gratuit à 100 %, pour Windows.">
+<title>Trackr · Application pour League of Legends</title>
+<meta name="description" content="Trackr propose tes contre-picks en champ select, importe tes runes, affiche les timers et l'or en jeu, note chaque partie sur 100 et garde tes clips. Gratuit, pour Windows.">
 <link rel="icon" href="logo.png">
-<meta name="theme-color" content="#040a1c">
+<meta name="theme-color" content="#0b0b12">
 <meta property="og:image" content="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#040a1c;          --surface:#08122d;     --surface-2:#0c1a40;   --border:#12275a;      --text:#eef3ff;        --muted:#8fa3cf;       --accent:#1a6dff;      --accent-ink:#ffffff;  --win:#3ecf8e;         --loss:#ef5b6b;        --font-display:'Oxanium',system-ui,sans-serif;
-  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:dark;
+  --bg:#0b0b12;--surface:#14141d;--raised:#1c1c29;
+  --line:rgba(176,184,255,.09);--line-strong:rgba(176,184,255,.16);--edge:#2a2b41;
+  --text:#f2f3fb;--soft:#c0c3d6;--muted:#9699b0;
+  --accent:#5865f2;--accent-hover:#6b77f5;--accent-text:#8f99ff;
+  --win:#3ddc84;--loss:#ff6b6b;--ally:#5aa9f2;--gold:#f2c14e;
+  --font:'Sofia Sans',system-ui,'Segoe UI',sans-serif
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{position:relative;overflow-x:hidden;background:var(--bg);color:var(--text);font:400 17px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;background:var(--bg);overflow-x:clip}
+body{overflow-x:clip;color:var(--text);font:400 17px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wrap,section,footer{position:relative;z-index:1}
-#cursor-network{position:fixed;inset:0;pointer-events:none;z-index:0}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+img,svg,video{display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.skip{position:absolute;left:16px;top:-60px;z-index:20;padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff}
+.skip:focus{top:12px}
 
-nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 24px var(--font-display);letter-spacing:.5px}
-.brand img,.brand svg{width:36px;height:36px;border-radius:8px}
-nav ul{display:flex;gap:28px;list-style:none;padding:0}
-nav ul a{text-decoration:none;color:var(--muted);font-weight:500;white-space:nowrap}
-/* 7 liens : sous 1000 px ils ne tiennent plus sur une ligne. Notes et Discord restent dans Télécharger et le pied de page. */
-@media(max-width:1080px){nav ul{gap:18px}}
-@media(max-width:1000px){nav ul{display:none}}
-nav ul a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:650 15px/1 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--accent-hover)}
+.btn.alt{background:var(--raised);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.btn.alt:hover{background:#262637}
+.btn svg{width:18px;height:18px}
 
-.btn{display:inline-block;padding:14px 26px;border-radius:8px;font:700 17px var(--font-display);text-decoration:none;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);transition:transform .15s,box-shadow .15s;box-shadow:0 0 24px rgba(26,109,255,.35)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(26,109,255,.5)}
-.btn.ghost{box-shadow:none;background:transparent;color:var(--text);border-color:var(--border)}
-.btn.ghost:hover{border-color:var(--accent)}
+.site-head{border-bottom:1px solid var(--line)}
+.site-head .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:700;font-size:20px;letter-spacing:-.01em;text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.site-nav{display:flex;align-items:center;gap:24px;font-size:15px;font-weight:600}
+.site-nav a{color:var(--soft);text-decoration:none;white-space:nowrap}
+.site-nav a:hover{color:var(--text)}
+.head-side{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:8px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--soft)}
+.icon-btn:hover{background:#262637;color:var(--text)}
+.icon-btn svg{width:18px;height:18px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu nav{position:absolute;right:0;top:52px;z-index:15;display:grid;min-width:230px;padding:8px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong),0 24px 56px rgba(4,4,10,.7)}
+.menu nav a{padding:11px 12px;border-radius:8px;color:var(--soft);font-weight:600;text-decoration:none}
+.menu nav a:hover{background:var(--raised);color:var(--text)}
+@media(max-width:1100px){.site-nav{display:none}.menu{display:block}}
 
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:72px 0 96px}
-h1{font:800 clamp(40px,6vw,68px)/1.02 var(--font-display);letter-spacing:-.5px}
-.hero p{color:var(--muted);margin:22px 0 32px;max-width:46ch;font-size:19px}
-.cta{display:flex;gap:14px;flex-wrap:wrap}
-.hero small{display:block;margin-top:16px;color:var(--muted);font-size:14px}
-
-.overlay{background:rgba(8,18,45,.78);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 0 60px rgba(26,109,255,.25),0 30px 80px rgba(0,0,0,.5);animation:rise .8s ease-out both}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.ov-head{display:flex;justify-content:space-between;font:600 13px var(--font-display);color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--border)}
-.player{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
-.player:last-child{border-bottom:0}
-.av{width:40px;height:40px;border-radius:50%;background:var(--surface-2);border:2px solid var(--accent);display:grid;place-items:center;font:700 14px var(--font-display);color:#6fa8ff}
-.pname{font-weight:600;line-height:1.2}
-.prank{font-size:13px;color:var(--muted)}
-.wr{text-align:right;font:700 18px var(--font-display)}
-.wr.good{color:var(--win)}.wr.bad{color:var(--loss)}
-.wr span{display:block;font:400 12px var(--font-body);color:var(--muted)}
-
-section{padding:88px 0;border-top:1px solid var(--border)}
-h2{font:800 clamp(30px,4vw,42px)/1.1 var(--font-display);margin-bottom:14px}
-.lead{color:var(--muted);max-width:56ch;margin-bottom:48px}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.split.rev .text{order:2}
-.text p{color:var(--muted);margin-bottom:18px;max-width:50ch}
-.text ul{list-style:none;padding:0;display:grid;gap:10px}
-.text li{padding-left:22px;position:relative}
-.text li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:2px;background:var(--accent)}
-.panel{background:rgba(8,18,45,.78);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:14px;padding:24px}
-
-.lp-big{font:800 56px var(--font-display);color:var(--win)}
-.lp-sub{color:var(--muted);margin-bottom:18px}
-.chart{width:100%;height:auto;display:block}
-.stats{display:flex;gap:28px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
-.stats div{font:700 22px var(--font-display)}
-.stats span{display:block;font:400 13px var(--font-body);color:var(--muted)}
-
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.grid .panel h3{font:700 20px var(--font-display);margin-bottom:8px}
-.grid .panel p{color:var(--muted);font-size:16px}
-
-.reel{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;border:1px solid var(--border);background:#000;box-shadow:0 0 60px rgba(26,109,255,.2),0 30px 80px rgba(0,0,0,.5)}
-.shot{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--border);box-shadow:0 30px 80px rgba(0,0,0,.45)}
-.stack .text{margin-bottom:40px}
-.stack .text ul{grid-template-columns:1fr 1fr;column-gap:32px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.duo figure{margin:0}
-.duo figcaption{color:var(--muted);font-size:15px;margin-top:14px}
-.duo figcaption b{color:var(--text);font-family:var(--font-display)}
-.grid.two{grid-template-columns:repeat(2,1fr)}
-.legal{max-width:92ch;font-size:13px;line-height:1.5}
-
-.dl{text-align:center}
-.dl .lead{margin:0 auto 32px}
-.dl .cta{justify-content:center}
-.dl-links{margin-top:22px;color:var(--muted)}
-/* Lien vers la dernière version, au-dessus du titre : rempli depuis notes/versions.json (script en bas de page). */
-.release-pill{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-bottom:22px;padding:6px 14px 6px 6px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:14px;text-decoration:none;transition:border-color .15s,color .15s}
-.release-pill:hover{border-color:var(--accent);color:var(--text)}
-.release-pill b{flex:none;padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 12px/1.6 var(--font-display)}
-.release-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.release-pill i{font-style:normal}
-.hero>div{min-width:0}
-
-/* Pied de page en colonnes (référence fournie par le propriétaire). */
-footer{position:relative;overflow:hidden;border-top:1px solid var(--border);padding:56px 0 0;color:var(--muted);font-size:14px}
-.foot-grid{display:grid;grid-template-columns:56px repeat(4,1fr);gap:32px}
-.foot-brand img{width:40px;height:40px;border-radius:8px;display:block}
-.foot-col h3{font:700 12px var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-.foot-col ul{list-style:none;padding:0;display:grid;gap:10px}
-.foot-col a{color:var(--text);text-decoration:none;font-size:15px}
-.foot-col a:hover{color:#6fa8ff}
-.foot-badge{margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(26,109,255,.18);color:#6fa8ff;font:700 11px/1.6 var(--font-display)}
+footer{margin-top:0;border-top:1px solid var(--line);padding:44px 0 40px;color:var(--muted);font-size:15px}
+.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:40px}
+.foot-about .brand{color:var(--text);font-size:18px}
+.foot-about p{margin:14px 0 18px;max-width:34ch}
+.socials{display:flex;flex-wrap:wrap;gap:8px}
+.discord-btn{min-height:44px;padding:0 14px}
+.discord-btn svg{color:var(--accent-text)}
+.foot-col h3{margin-bottom:8px;color:var(--text);font-size:15px;font-weight:700}
+.foot-col ul{list-style:none;padding:0}
+.foot-col a{display:inline-block;padding:5px 0;color:var(--soft);text-decoration:none}
+.foot-col a:hover,.foot-line a:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.foot-badge{margin-left:8px;padding:2px 7px;border-radius:5px;background:var(--raised);color:var(--accent-text);font-size:13px;font-weight:650}
 .foot-badge:empty{display:none}
-.foot-col .discord-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:#5865f2;color:#fff;font:700 15px var(--font-display);transition:background .15s}
-.foot-col .discord-btn:hover{background:#4752c4;color:#fff}
-.discord-btn svg{width:20px;height:20px}
-.socials{display:flex;gap:4px;margin-top:16px}
-.foot-col .socials a{display:grid;place-items:center;width:38px;height:38px;border-radius:8px}
-.foot-col .socials a:hover{background:var(--surface-2);color:var(--text)}
-.socials svg{width:20px;height:20px}
-.foot-line{margin-top:48px;padding-top:24px;border-top:1px solid var(--border)}
-.footer-name{display:inline-block;color:var(--text);font-weight:700;letter-spacing:.04em;text-decoration:none;transition:transform .2s ease,color .2s ease,text-shadow .2s ease}
-.footer-name:hover{transform:translateY(-1px) scale(1.02);color:#6fa8ff;text-shadow:0 0 14px rgba(26,109,255,.6)}
-.legal{margin-top:12px}
-/* Grand nom de marque estompé, coupé par le bas de la page : une signature, pas du contenu. */
-.wordmark{margin-top:24px;height:.62em;overflow:hidden;font:800 clamp(88px,21vw,300px)/1 var(--font-display);letter-spacing:.04em;text-align:center;color:rgba(255,255,255,.035);user-select:none;pointer-events:none}
-@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
-@media(max-width:340px){.foot-grid{grid-template-columns:1fr}}
+.foot-line{display:flex;justify-content:space-between;gap:24px 56px;margin-top:36px;padding-top:22px;border-top:1px solid var(--line);font-size:14px}
+.legal{max-width:78ch}
+.foot-line span{flex:none}
+.footer-name{color:var(--text);font-weight:650;text-decoration:none}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}.foot-about{grid-column:1/-1}.foot-line{flex-direction:column}}
+@media(max-width:640px){.wrap{padding:0 20px}.foot-col a{padding:10px 0}}
+@media(max-width:380px){.site-head .wrap{gap:12px}.head-side .icon-btn.discord{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
+h1,h2{font-weight:700;text-wrap:balance}
+h1 em,h2 em{font-style:normal;color:var(--accent-text)}
+h1{font-size:clamp(42px,6.3vw,80px);line-height:1;letter-spacing:-.042em}
+h2{font-size:clamp(34px,4.1vw,52px);line-height:1.04;letter-spacing:-.032em}
+h3{font-size:21px;line-height:1.2;letter-spacing:-.015em}
+section{padding-top:clamp(96px,11.6vw,168px)}
+.center{text-align:center}
+.lead{max-width:600px;color:var(--soft);font-size:clamp(17px,1.5vw,20px);line-height:1.45}
+.center .lead{margin-inline:auto}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.center .cta{justify-content:center}
+.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.caption{margin-top:14px;color:var(--muted);font-size:14px;text-align:center}
+/* Titre à gauche, précision à droite. */
+.split{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 56px;margin-bottom:44px}
+.split h2{max-width:17ch}
+.aside{display:flex;gap:12px;max-width:350px;padding-bottom:6px;color:var(--soft);font-size:16px}
+.aside .i{margin-top:2px;color:var(--accent-text)}
 
-.bm-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.bm-tabs span{font:600 12px var(--font-display);padding:5px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
-.bm-tabs span.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.bm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.03);margin-bottom:6px;font-size:13px;color:var(--muted)}
-.bm-row.best{background:rgba(26,109,255,.16)}
-.bm-row b{color:var(--text)}
-.bm-title{font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
-.bm-title:first-of-type{margin-top:0}
-.bm-ico{display:inline-flex;gap:4px;align-items:center}
-.bm-ico i{width:26px;height:26px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:inline-block}
-.bm-ico em{font-style:normal;color:var(--border);padding:0 1px}
-.bm-grid{display:grid;grid-template-columns:22px repeat(18,1fr);gap:2px;margin-top:8px}
-.bm-grid span{height:16px;border-radius:3px;background:var(--surface-2);font:600 9px/16px var(--font-display);text-align:center;color:#fff}
-.bm-grid span.on{background:var(--accent)}
-.bm-grid span.l{background:none;color:var(--muted);text-align:left;font-size:11px}
-.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:16px;max-width:640px}
-.steps li{counter-increment:s;position:relative;padding-left:52px;color:var(--muted)}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:2px solid var(--accent);display:grid;place-items:center;font:700 16px var(--font-display);color:#6fa8ff}
-.steps b{color:var(--text)}
-.note{margin-top:28px;max-width:640px;font-size:15px;color:var(--muted);border-left:2px solid var(--accent);padding-left:16px}
+/* Fenêtre à coin coupé : le contour est le fond de .win, visible sur 1 px autour de .win-in. */
+.win{--cut:26px;padding:1px;border-radius:14px;background:var(--edge);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)}
+.win-in{position:relative;text-align:left;overflow:hidden;border-radius:13px;background:#0f0f18;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)}
+.win img.full,.win video{width:100%;height:auto;aspect-ratio:1600/860;object-fit:cover}
+.win-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:16px 40px 16px 22px;border-bottom:1px solid var(--line);font-size:15px;color:var(--muted)}
+.win-head b{color:var(--text);font-size:20px;letter-spacing:-.01em}
+.win-head .live{display:inline-flex;align-items:center;gap:8px;color:var(--text);font-weight:600}
+.win-head .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-text)}
 
-@media(max-width:860px){
-  .hero,.split,.grid,.grid.two,.duo,.stack .text ul{grid-template-columns:1fr}
-  .split.rev .text{order:0}
-  nav ul{display:none}
-  .hero{padding:40px 0 64px}
+.hero{position:relative;padding-top:clamp(56px,6vw,84px);background:radial-gradient(60% 620px at 50% 0,rgba(88,101,242,.2),rgba(88,101,242,0))}
+.hero h1{margin:0 auto 22px}
+.hero h1 em,.end h2 em{display:block}
+.hero .cta{margin:28px 0 16px}
+.release{min-height:24px;color:var(--muted);font-size:14px;font-weight:500}
+.release a{color:var(--soft);text-underline-offset:3px}
+.hero .win{max-width:1120px;margin:56px auto 0}
+.floats{position:absolute;inset:0;max-width:1280px;margin:0 auto;pointer-events:none}
+.floats img{position:absolute;border-radius:18px;box-shadow:0 0 0 1px var(--line-strong);animation:drift 9s ease-in-out infinite alternate}
+.floats img:nth-child(1){left:52px;top:176px;width:124px;rotate:-8deg}
+.floats img:nth-child(2){left:0;top:70px;width:84px;rotate:10deg;filter:blur(3px);opacity:.6;animation-delay:-3s}
+.floats img:nth-child(3){left:196px;top:92px;width:52px;rotate:6deg;border-radius:10px;animation-delay:-6s}
+.floats img:nth-child(4){right:52px;top:190px;width:124px;rotate:7deg;animation-delay:-4s}
+.floats img:nth-child(5){right:4px;top:66px;width:84px;rotate:-9deg;filter:blur(3px);opacity:.6;animation-delay:-1s}
+.floats img:nth-child(6){right:200px;top:104px;width:52px;rotate:-6deg;border-radius:10px;animation-delay:-7s}
+@keyframes drift{from{translate:0 -7px}to{translate:0 9px}}
+@media(max-width:1180px){.floats{display:none}}
+
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px;margin-top:14px}
+.tabs button{min-height:44px;padding:0 2px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer}
+.tabs button:hover{color:var(--soft)}
+.tabs [aria-selected=true]{border-color:var(--accent-text);color:var(--text)}
+
+/* « Trackr » reste au milieu de l'écran pendant que les verbes défilent en face. */
+.verbs{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 .26em;padding-bottom:clamp(96px,11.6vw,168px);font-size:clamp(25px,5vw,64px);font-weight:700;line-height:1.28;letter-spacing:-.035em}
+.verbs strong{position:sticky;top:calc(50vh - .64em);align-self:start;font-weight:700}
+.verbs ul{list-style:none;padding:0}
+.verbs li{color:#6d7090;transition:color .25s}
+.verbs li.on{color:var(--accent-text)}
+
+.band{padding-bottom:clamp(80px,9.4vw,136px);border-top:1px solid var(--line-strong);background:radial-gradient(70% 520px at 50% 0,rgba(88,101,242,.34),rgba(88,101,242,0)),linear-gradient(#191b45,#111332 70%,#0e102a)}
+.band h2{font-size:clamp(42px,8.1vw,104px);line-height:.98;letter-spacing:-.046em}
+.band h2 em{display:block}
+.band .lead{margin-top:24px;color:#d3d6ee}
+.band .win{max-width:1120px;margin:56px auto 0}
+.band .caption{color:#b3b7da}
+.draft{display:grid;grid-template-columns:1.75fr 1fr}
+.board{padding:20px 22px 26px}
+.lane{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lane.roles{margin-bottom:8px;color:var(--muted);font-size:14px;font-weight:600;text-align:center}
+.pick{min-width:0;text-align:center}
+.pick .art{aspect-ratio:5/6;border-bottom:3px solid var(--ally);background:#171724;overflow:hidden}
+.pick .art img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.enemy .art{border-color:var(--loss)}
+.pick.wait .art{border-color:var(--edge)}
+.pick.me .art{border-color:var(--accent-text);background:rgba(88,101,242,.22);box-shadow:inset 0 0 0 1px var(--accent-text)}
+.pick b,.pick small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px;line-height:1.35}
+.pick b{margin-top:7px;font-weight:650}
+.pick small{color:var(--muted)}
+.pick.me small{color:var(--accent-text)}
+.versus{display:flex;align-items:center;gap:14px;margin:14px 0;color:var(--muted);font-size:14px;font-weight:600}
+.versus::before,.versus::after{content:"";flex:1;height:1px;background:var(--line-strong)}
+.counters{padding:20px 22px;border-left:1px solid var(--line);background:rgba(28,28,41,.5)}
+.counters h3{font-size:17px}
+.counters>p{margin:2px 0 14px;color:var(--muted);font-size:14px}
+.counters ol{list-style:none;padding:0;display:grid;gap:6px}
+.counters li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:9px 12px 9px 9px;border-radius:9px;background:var(--surface)}
+.counters li:first-child{background:#24264a}
+.counters li>img{width:44px;height:44px;border-radius:7px}
+.counters b{display:block;font-weight:650;line-height:1.2}
+.counters small{display:flex;flex-wrap:wrap;gap:0 10px;color:var(--muted);font-size:13px}
+.counters strong{color:var(--win);font-size:19px;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);max-width:1080px;margin:clamp(56px,6vw,84px) auto 0}
+.facts div{padding:0 28px}
+.facts div+div{border-left:1px solid var(--line-strong)}
+.facts dt{font-size:clamp(48px,5.6vw,72px);font-weight:700;line-height:1;letter-spacing:-.04em}
+.facts dd{max-width:26ch;margin:10px auto 0;color:#d3d6ee;font-size:16px;line-height:1.4}
+
+.huge{font-size:clamp(56px,12.6vw,164px);line-height:.92;letter-spacing:-.055em;font-weight:800}
+.huge+.lead{margin-top:26px}
+.stage{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:end;min-height:560px;padding:32px;background:linear-gradient(rgba(11,11,18,.3),rgba(11,11,18,.88)),url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg) 50% 18%/cover}
+#builds .win{margin-top:56px}
+.card{padding:20px;border-radius:12px;background:rgba(18,18,28,.95);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;font-size:19px;font-weight:700}
+.card-head span{color:var(--muted);font-size:15px;font-weight:600}
+.card dl{display:grid;gap:14px}
+.card dt{margin-bottom:7px;color:var(--muted);font-size:14px;font-weight:600}
+.card dd{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.card dd img{width:40px;height:40px;border-radius:7px}
+.card dd span{margin-left:6px;color:var(--soft);font-size:15px}
+.sent{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);color:var(--win);font-size:15px;font-weight:600}
+.levels{display:grid;gap:7px}
+.levels div{display:grid;grid-template-columns:34px repeat(18,1fr);gap:2px;align-items:center;height:34px;border-radius:7px;background:rgba(176,184,255,.05)}
+.levels img{width:34px;height:34px;border-radius:7px;grid-column:1;grid-row:1}
+.levels i{grid-column:calc(var(--n) + 1);grid-row:1;height:22px;border-radius:4px;background:var(--accent);color:#fff;font:650 12px/22px var(--font);text-align:center}
+.levels .ult i{background:#8d5cf0}
+
+.game{position:relative;aspect-ratio:16/8.6;background:linear-gradient(rgba(11,11,18,.1),rgba(11,11,18,.45)),url(partie.jpg) 50%/cover}
+.hud{position:absolute;min-width:190px;padding:12px 16px;border-radius:10px;background:rgba(10,10,18,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);font-size:15px}
+.hud h3{margin-bottom:6px;font-size:15px;letter-spacing:0}
+.hud p{display:flex;justify-content:space-between;gap:20px;color:var(--soft);font-variant-numeric:tabular-nums}
+.hud p b{color:var(--text)}
+.hud .up{color:var(--win)}.hud .down{color:var(--loss)}
+.timers{top:22px;left:50%;translate:-50%;display:flex;gap:22px}
+.timers span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bench{top:112px;left:24px}
+.gold{top:22px;right:34px}
+.next{right:34px;top:176px;width:236px}
+.next div{display:flex;align-items:center;gap:10px;margin-top:4px;line-height:1.3}
+.next img{width:42px;height:42px;border-radius:7px}
+.next small{display:block;color:var(--win);font-size:14px;font-weight:600}
+.keys{left:50%;bottom:26px;translate:-50%;display:flex;gap:8px;min-width:0;padding:8px}
+.keys span{position:relative}
+.keys img{width:54px;height:54px;border-radius:7px;opacity:.55}
+.keys b{position:absolute;right:4px;bottom:3px;padding:0 5px;border-radius:4px;background:rgba(10,10,18,.9);font-size:13px}
+.keys .on img{opacity:1;outline:3px solid var(--win);outline-offset:1px}
+.terms{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:34px}
+.terms dt{font-weight:700}
+.terms dd{margin-top:4px;color:var(--muted);font-size:16px}
+
+.score{display:grid;grid-template-columns:1fr auto;gap:40px 72px;align-items:center;margin-bottom:56px}
+.score h2{max-width:14ch;margin-bottom:18px}
+.gauge{position:relative;width:230px;margin:0 auto}
+.gauge svg{width:100%;transform:rotate(135deg)}
+.gauge circle{fill:none;stroke-width:15;stroke-linecap:round;stroke:#232438;stroke-dasharray:395.8 528}
+.gauge .value{stroke:var(--tone);stroke-dasharray:calc(var(--v)*3.958) 528;transition:stroke-dasharray .5s ease-out,stroke .3s}
+.gauge output{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge output b{font-size:84px;line-height:.9;letter-spacing:-.05em}
+.gauge output span{margin-top:6px;color:var(--tone);font-size:24px;font-weight:700}
+.verdict{min-height:26px;color:var(--soft);text-align:center}
+.grades{display:flex;justify-content:center;gap:4px;margin-top:8px}
+.grades button{min-width:52px;min-height:44px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-weight:600;cursor:pointer}
+.grades button:hover{color:var(--soft)}
+.grades [aria-pressed=true]{border-color:var(--accent-text);color:var(--text)}
+
+.reel{max-width:1800px;margin:0 auto;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.reel ul{display:flex;width:max-content;list-style:none;padding:0;animation:slide 52s linear infinite}
+.reel.paused ul{animation-play-state:paused}
+.reel li{width:300px;margin-right:18px;font-weight:650}
+.reel img{width:300px;height:169px;margin-bottom:11px;border-radius:12px;object-fit:cover;object-position:50% 22%}
+@keyframes slide{to{transform:translateX(-50%)}}
+.pause{display:flex;margin:18px auto 0}
+.player{display:grid;grid-template-columns:1.9fr 1fr}
+.video{position:relative;min-height:340px;background:linear-gradient(rgba(11,11,18,.25),rgba(11,11,18,.6)),url(https://ddragon.leagueoflegends.com/cdn/img/champion/splash/LeeSin_0.jpg) 50% 25%/cover}
+.video svg{position:absolute;inset:0;width:100%;height:100%}
+.trackbar{padding:16px 22px 20px;border-top:1px solid var(--line)}
+.trackbar div{position:relative;height:8px;border-radius:4px;background:#2a2b41}
+.trackbar div::before{content:"";position:absolute;inset:0 58% 0 0;border-radius:4px;background:var(--accent)}
+.trackbar i{position:absolute;top:-5px;left:var(--at);width:4px;height:18px;border-radius:2px;background:var(--win)}
+.trackbar i.dead{background:var(--loss)}
+.trackbar p{display:flex;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.mouse{padding:20px 22px;border-left:1px solid var(--line)}
+.mouse h3{margin-bottom:12px;font-size:17px}
+.mouse p{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);color:var(--soft);font-size:16px}
+.mouse p b{color:var(--text);font-variant-numeric:tabular-nums}
+#clips .win{max-width:1000px;margin:64px auto 0}
+
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:264px;gap:16px;margin-top:48px}
+.tile{position:relative;overflow:hidden;padding:26px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.tile p{max-width:34ch;margin-top:7px;color:var(--soft);font-size:16px;line-height:1.4}
+.tile.wide{grid-column:span 2}
+.tile.big{grid-column:span 2;grid-row:span 2}
+.tile .shot{position:absolute;border-radius:10px 0 0;box-shadow:0 0 0 1px var(--edge);object-fit:cover;object-position:0 0}
+.big .shot{left:32px;top:128px;width:calc(100% - 32px);height:calc(100% - 128px);object-position:62% 0}
+.wide .shot{left:46%;top:32px;width:54%;height:calc(100% - 32px)}
+.pros{background:url(pros.jpg) -142px -128px/1000px auto}
+.tile.wide:has(.shot,.themes) p{max-width:21ch}
+/* Couleurs réelles des deux thèmes de l'app. */
+.themes{position:absolute;inset:0 0 0 46%;background:#0b0b12}
+.themes div{position:absolute;inset:0;padding:32px 34px;color:#fff;font-size:19px;font-weight:700;line-height:1.4}
+.themes b{display:block;font-size:44px;line-height:1.1;letter-spacing:-.03em}
+.themes i{display:block;font-style:normal;color:#3ddc84}
+.themes i+i{color:#ff5c5c}
+.themes .day{padding-left:64%;background:#f3f4f9;color:#14151f;clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%)}
+.themes .day i{color:#0c8547}
+.themes .day i+i{color:#d42c2c}
+.tile.low{display:flex;flex-direction:column;justify-content:flex-end}
+.tile.low .i{position:absolute;left:26px;top:26px;width:28px;height:28px;color:var(--accent-text)}
+.faces{position:absolute;inset:auto 0 0;height:128px;display:flex}
+.faces img{width:50%;height:100%;object-fit:cover;object-position:50% 24%}
+.duel img:first-child{width:57%;clip-path:polygon(0 0,100% 0,76% 100%,0 100%)}
+.duel img:last-child{width:57%;margin-left:-12%;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)}
+.faces.row{gap:3px}.faces.row img{flex:1;min-width:0}
+.lp{position:absolute;right:0;bottom:0;width:54%;height:100%;padding:24px 26px 0;text-align:right}
+.lp b{color:var(--win);font-size:40px;line-height:1;letter-spacing:-.03em}
+.lp small{display:block;margin-top:6px;color:var(--muted);font-size:14px}
+.lp svg{position:absolute;right:0;bottom:0;width:100%;height:118px}
+
+.info{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:start;margin-top:clamp(96px,11.6vw,150px);padding-top:64px;border-top:1px solid var(--line)}
+.sub{font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.news{list-style:none;padding:0;margin:20px 0 12px;display:grid;gap:9px;font-weight:600}
+.news li{display:flex;gap:11px}
+.news .i{margin-top:2px;color:var(--accent-text)}
+.more{display:inline-flex;align-items:center;min-height:44px;color:var(--soft);font-weight:600;text-underline-offset:4px}
+.specs{padding:24px 26px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.specs h3{margin-bottom:12px}
+.specs p{display:flex;justify-content:space-between;gap:20px;padding:6px 0;color:var(--muted)}
+.specs p b{color:var(--text);font-weight:600;text-align:right}
+#installation,#questions{padding-top:72px}
+.steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:0;margin-top:28px}
+.steps li{counter-increment:step;color:var(--soft);font-size:16px}
+.steps li::before{content:counter(step);display:block;margin-bottom:10px;color:var(--accent-text);font-size:40px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.steps b{display:block;color:var(--text);font-size:18px}
+.warn{max-width:88ch;margin-top:28px;color:var(--muted);font-size:16px}
+code{padding:1px 6px;border-radius:5px;background:var(--raised);color:var(--soft);font:500 .9em ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;align-items:start;margin-top:22px}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-size:18px;font-weight:650;line-height:1.3;list-style:none;cursor:pointer}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";color:var(--muted);font-size:24px;font-weight:400;line-height:1}
+.qa [open] summary::after{content:"\2212"}
+.qa p{padding-bottom:20px;color:var(--soft)}
+.qa a{color:var(--accent-text)}
+
+.end{padding-bottom:clamp(88px,9vw,130px)}
+.end h2{font-size:clamp(42px,7vw,88px);line-height:.98;letter-spacing:-.045em}
+.end .lead{margin:20px auto 26px}
+.end .after{margin-top:18px;color:var(--muted);font-size:16px}
+.end .after a{color:var(--soft);text-underline-offset:3px}
+
+.dock{position:fixed;left:50%;bottom:20px;z-index:10;display:flex;align-items:center;gap:18px;padding:8px 8px 8px 20px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong),0 24px 56px rgba(4,4,10,.6);font-size:15px;white-space:nowrap;translate:-50% 0;transition:translate .25s,opacity .25s,visibility .25s}
+.dock[inert]{visibility:hidden;opacity:0;translate:-50% 24px}
+.dock span{color:var(--muted)}
+
+@media(max-width:960px){
+  .draft,.player,.stage{grid-template-columns:1fr}
+  .counters,.mouse{border-left:0;border-top:1px solid var(--line)}
+  .terms,.steps{grid-template-columns:1fr 1fr}
+  .tiles{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(232px,auto)}
+  .tile.big{grid-row:auto;min-height:420px}
+  .split{flex-direction:column;align-items:flex-start}
+  .score{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:820px){
+  /* Trop étroit pour poser les blocs sur l'image : ils passent les uns sous les autres. */
+  .game{display:grid;gap:10px;aspect-ratio:auto;padding:36px 16px 16px;background-size:cover}
+  .hud{position:static;translate:none;width:auto}
+  .timers,.keys{justify-content:space-around}
+}
+@media(max-width:640px){
+  .win{--cut:18px}
+  .cta .btn{flex:1 1 100%}
+  .tabs{gap:0 20px}
+  .board,.counters,.mouse,.card{padding:16px}
+  .lane{gap:5px}
+  .pick b{font-size:13px}.pick small{display:none}
+  .stage{min-height:0;padding:150px 14px 14px}
+  .levels div{grid-template-columns:30px repeat(18,1fr);gap:1px}
+  .levels img{width:30px;height:30px}
+  .levels i{font-size:10px;border-radius:2px}
+  .facts,.info,.qa,.terms,.steps{grid-template-columns:1fr}
+  .facts{gap:34px}
+  .facts div+div{border-left:0}
+  .info{gap:36px}
+  .timers{gap:12px;font-size:14px}
+  .timers .i{display:none}
+  .tiles{grid-template-columns:1fr;grid-auto-rows:auto}
+  .tile,.tile.wide,.tile.big{grid-column:auto;min-height:204px}
+  .tile.big{min-height:360px}
+  .tile.wide:has(.shot,.lp,.themes){min-height:330px}
+  .wide .shot{left:26px;top:122px;width:calc(100% - 26px);height:calc(100% - 122px)}
+  .tile.wide:has(.shot,.themes) p{max-width:none}
+  .themes{inset:140px 0 0}
+  .lp{width:100%;height:210px}
+  .dock{width:calc(100% - 24px);bottom:12px;justify-content:space-between}
+}
 </style>
 </head>
-<body>
-<canvas id="cursor-network" aria-hidden="true"></canvas>
-
-<div class="wrap">
-  <nav>
-    <a class="brand" href="#top">
-      <img src="logo.png" alt="" onerror="this.outerHTML='<svg viewBox=&quot;0 0 36 36&quot;><rect width=&quot;36&quot; height=&quot;36&quot; rx=&quot;8&quot; fill=&quot;#1a6dff&quot;/><path d=&quot;M9 10h18v5h-6.5v12h-5V15H9z&quot; fill=&quot;#ffffff&quot;/></svg>'">
-      Trackr
-    </a>
-    <ul>
-      <li><a href="#champ-select">Champ select</a></li>
-      <li><a href="#tableau-de-bord">Tableau de bord</a></li>
-      <li><a href="#builds">Builds</a></li>
-      <li><a href="#classement">Classement</a></li>
-      <li><a href="notes/">Notes de version</a></li>
-      <li><a href="#installation">Installation</a></li>
-      <li><a href="#telecharger">Télécharger</a></li>
-    </ul>
-  </nav>
-
-  <header class="hero" id="top">
-    <div>
-      <a class="release-pill" id="release-pill" href="notes/"><b>Nouveau</b><span>Les notes de version de Trackr</span><i aria-hidden="true">→</i></a>
-      <h1>Connais ta game avant qu'elle commence.</h1>
-      <p>Trackr affiche le rang, la maîtrise et le winrate récent de chaque joueur dès le champ select, puis ton bilan de LP à la fin de la partie.</p>
-      <div class="cta">
-        <a class="btn" href="https://github.com/KIZAFOX/trackr/releases/latest">Télécharger pour Windows</a>
-      </div>
-      <small>Gratuit à 100 % · Mises à jour automatiques · Non affilié à Riot Games</small>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/><path d="M10.5 7.6v4.8l3.8-2.4z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.4v5.2l4.4-2.6z"/></symbol>
+  <symbol id="i-dragon" viewBox="0 0 24 24"><path d="M3 19C5 12 10 6.5 20.5 4.5c-1.6 3-1.8 6.2-.8 9.5-2-1.2-4-1-5.2 1-1-1.7-3-2-4.5-.5-1.6-1.2-4-.8-7 4.5z"/><path d="M20.5 4.5 10.2 14.5"/></symbol>
+  <symbol id="i-herald" viewBox="0 0 24 24"><path d="M3 13s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="13" r="2.5"/><path d="M8.5 7.6 7 4.5M15.5 7.6 17 4.5"/></symbol>
+  <symbol id="i-baron" viewBox="0 0 24 24"><path d="M6 21v-7a6 6 0 0 1 12 0v7"/><circle cx="12" cy="13.5" r="1.8"/><path d="M8.2 8.8 6.5 5M12 8V4M15.8 8.8 17.5 5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-clapper" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a5 5 0 0 1 3 4.6V20"/></symbol>
+</svg>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="30" height="30">Trackr</a>
+    <nav class="site-nav" aria-label="Site"><a href="#champ-select">Champ select</a><a href="#builds">Builds</a><a href="#en-jeu">En jeu</a><a href="#tableau-de-bord">Après la partie</a><a href="#clips">Clips</a><a href="#installation">Installation</a><a href="notes/">Notes de version</a></nav>
+    <div class="head-side">
+      <a class="icon-btn discord" href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer" aria-label="Serveur Discord de Trackr"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
+      <a class="btn alt" href="https://github.com/KIZAFOX/trackr/releases/latest">Télécharger</a>
+      <details class="menu">
+        <summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+        <nav aria-label="Menu"><a href="#champ-select">Champ select</a><a href="#builds">Builds</a><a href="#en-jeu">En jeu</a><a href="#tableau-de-bord">Après la partie</a><a href="#clips">Clips</a><a href="#installation">Installation</a><a href="notes/">Notes de version</a></nav>
+      </details>
     </div>
-
-    <div class="overlay" aria-label="Aperçu de l'overlay en champ select">
-      <div class="ov-head"><span>Équipe adverse</span><span>Ranked Solo/Duo</span></div>
-      <div class="player"><div class="av">Ah</div><div><div class="pname">Joueur 1</div><div class="prank">Diamant II · Maîtrise 7</div></div><div class="wr good">62%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Ya</div><div><div class="pname">Joueur 2</div><div class="prank">Émeraude I · Maîtrise 5</div></div><div class="wr">51%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Le</div><div><div class="pname">Joueur 3</div><div class="prank">Platine III · Maîtrise 4</div></div><div class="wr bad">38%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Ez</div><div><div class="pname">Joueur 4</div><div class="prank">Diamant IV · Maîtrise 6</div></div><div class="wr good">58%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Th</div><div><div class="pname">Joueur 5</div><div class="prank">Émeraude II · Maîtrise 3</div></div><div class="wr">49%<span>10 dernières</span></div></div>
-    </div>
-  </header>
+  </div>
 </div>
 
-<section id="video">
+<main id="contenu">
+<section class="hero center" id="video">
+  <div class="floats" aria-hidden="true">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Ahri_0.jpg" alt="">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Thresh_0.jpg" alt="">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Lux_0.jpg" alt="">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Yasuo_0.jpg" alt="">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Jinx_0.jpg" alt="">
+    <img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/LeeSin_0.jpg" alt="">
+  </div>
   <div class="wrap">
-    <h2>Trackr en 15 secondes.</h2>
-    <p class="lead">Le tableau de bord, les builds, le classement et les pros, filmés dans l'app.</p>
-    <video class="reel" src="showreel.mp4" poster="showreel-poster.jpg" muted loop playsinline controls preload="metadata" aria-label="Présentation de Trackr : tableau de bord, Builds, Classement et Pros"></video>
+    <h1>Connais ta game <em>avant qu'elle commence</em></h1>
+    <p class="lead">Des contre-picks en champ select, les timers en jeu, une note sur 100 à la fin. Trackr suit ta partie, tu joues.</p>
+    <div class="cta" id="hero-cta">
+      <a class="btn" href="https://github.com/KIZAFOX/trackr/releases/latest"><svg class="i"><use href="#i-download"/></svg>Télécharger pour Windows</a>
+      <a class="btn alt" href="notes/">Notes de version</a>
+    </div>
+    <p class="release" id="release">Gratuit, pour Windows 10 et 11</p>
+
+    <div class="win"><div class="win-in">
+      <div role="tabpanel" id="vue-classement" aria-labelledby="onglet-classement"><img class="full" src="classement.jpg" width="1600" height="860" alt="Page Classement de Trackr : podium des trois premiers joueurs Challenger d'EUW avec leurs LP et leur winrate, puis le début de la liste."></div>
+      <div role="tabpanel" id="vue-pros" aria-labelledby="onglet-pros" hidden><img class="full" src="pros.jpg" width="1600" height="860" loading="lazy" alt="Page Pros de Trackr : une carte par joueur pro avec son équipe, son rôle, ses LP et les champions joués."></div>
+      <div role="tabpanel" id="vue-video" aria-labelledby="onglet-video" hidden><video src="showreel.mp4" poster="showreel-poster.jpg" muted loop playsinline controls preload="none" aria-label="Présentation de Trackr en 15 secondes : tableau de bord, Builds, Classement et Pros"></video></div>
+    </div></div>
+    <div class="tabs" role="tablist" aria-label="Aperçus de Trackr">
+      <button type="button" role="tab" id="onglet-classement" aria-controls="vue-classement" aria-selected="true">Classement</button>
+      <button type="button" role="tab" id="onglet-pros" aria-controls="vue-pros" aria-selected="false" tabindex="-1">Pros</button>
+      <button type="button" role="tab" id="onglet-video" aria-controls="vue-video" aria-selected="false" tabindex="-1">Vidéo de 15 secondes</button>
+    </div>
   </div>
 </section>
 
-<section id="champ-select">
-  <div class="wrap split">
-    <div class="text">
-      <h2>Tout est là dès le champ select.</h2>
-      <p>Trackr détecte le champ select tout seul, sans rien configurer. Les infos des dix joueurs apparaissent en overlay pendant que tu choisis ton champion.</p>
-      <ul>
-        <li>Rang et division de chaque joueur</li>
-        <li>Niveau de maîtrise sur le champion choisi</li>
-        <li>Winrate sur les parties récentes</li>
-        <li>Draft en direct : un plateau 5 contre 5 avec tes alliés et les picks adverses</li>
-        <li>Ton winrate contre chaque adversaire, dans le panneau Menaces</li>
-      </ul>
+<section aria-label="Ce que fait Trackr">
+  <div class="wrap verbs">
+    <strong>Trackr</strong>
+    <ul>
+      <li class="on">accepte ta partie</li>
+      <li>trouve tes contre-picks</li>
+      <li>importe tes runes</li>
+      <li>minute les objectifs</li>
+      <li>note chaque partie</li>
+      <li>garde tes pentakills</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band center" id="champ-select">
+  <div class="wrap">
+    <h2>Le bon pick, <em>contre cette draft.</em></h2>
+    <p class="lead">Trackr détecte le champ select tout seul et propose les champions de ton poste qui gagnent le plus contre toute l'équipe d'en face.</p>
+
+    <div class="win" role="img" aria-label="Aperçu de la page Draft en direct : les picks des deux équipes et cinq contre-picks proposés au poste Mid, avec des données d'exemple."><div class="win-in">
+      <div class="win-head"><b>Draft en direct</b><span class="live">À toi de choisir</span><span>Classée Solo/Duo</span></div>
+      <div class="draft">
+        <div class="board">
+          <div class="lane roles"><span>Top</span><span>Jgl</span><span>Mid</span><span>Adc</span><span>Sup</span></div>
+          <div class="lane">
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Garen_0.jpg" loading="lazy" alt=""></div><b>Garen</b><small>Verrouillé</small></div>
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/LeeSin_0.jpg" loading="lazy" alt=""></div><b>Lee Sin</b><small>Verrouillé</small></div>
+            <div class="pick me"><div class="art"></div><b>À toi</b><small>Mid</small></div>
+            <div class="pick wait"><div class="art"></div><b>Libre</b><small>Adc</small></div>
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Thresh_0.jpg" loading="lazy" alt=""></div><b>Thresh</b><small>Verrouillé</small></div>
+          </div>
+          <div class="versus">contre</div>
+          <div class="lane enemy">
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Darius_0.jpg" loading="lazy" alt=""></div><b>Darius</b></div>
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Vi_0.jpg" loading="lazy" alt=""></div><b>Vi</b></div>
+            <div class="pick"><div class="art"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Yasuo_0.jpg" loading="lazy" alt=""></div><b>Yasuo</b></div>
+            <div class="pick wait"><div class="art"></div><b>Libre</b></div>
+            <div class="pick wait"><div class="art"></div><b>Libre</b></div>
+          </div>
+        </div>
+        <div class="counters">
+          <h3>Contre-picks</h3>
+          <p>Au poste Mid, contre les picks adverses</p>
+          <ol>
+            <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Vex_0.jpg" loading="lazy" alt=""><span><b>Vex</b><small><span>Yasuo 54 %</span><span>Vi 53 %</span><span>Darius 52 %</span></small></span><strong>53 %</strong></li>
+            <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Annie_0.jpg" loading="lazy" alt=""><span><b>Annie</b><small><span>Yasuo 53 %</span><span>Vi 52 %</span><span>Darius 51 %</span></small></span><strong>52 %</strong></li>
+            <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Malzahar_0.jpg" loading="lazy" alt=""><span><b>Malzahar</b><small><span>Yasuo 53 %</span><span>Vi 51 %</span><span>Darius 52 %</span></small></span><strong>52 %</strong></li>
+            <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Lissandra_0.jpg" loading="lazy" alt=""><span><b>Lissandra</b><small><span>Yasuo 52 %</span><span>Vi 51 %</span><span>Darius 50 %</span></small></span><strong>51 %</strong></li>
+            <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Ahri_0.jpg" loading="lazy" alt=""><span><b>Ahri</b><small><span>Yasuo 51 %</span><span>Vi 51 %</span><span>Darius 51 %</span></small></span><strong>51 %</strong></li>
+          </ol>
+        </div>
+      </div>
+    </div></div>
+    <p class="caption">Aperçu avec des chiffres d'exemple.</p>
+
+    <dl class="facts">
+      <div><dt>5</dt><dd>contre-picks à ton poste, avec leur winrate contre chaque adversaire</dd></div>
+      <div><dt>3</dt><dd>bans suggérés, d'après tes champions les plus joués</dd></div>
+      <div><dt>20</dt><dd>dernières parties lues pour chaque joueur dont le pseudo est visible</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="center" id="builds">
+  <div class="wrap">
+    <h2 class="huge">Runes <em>prêtes.</em></h2>
+    <p class="lead">Ton champion est verrouillé, Trackr importe tes runes si tu as activé l'option. Le set d'objets se crée dans le client en un clic.</p>
+    <div class="win" role="img" aria-label="Aperçu d'un build d'Ahri au Mid : runes, sorts d'invocateur, objets et ordre des compétences, avec des données d'exemple."><div class="win-in stage">
+      <div class="card">
+        <div class="card-head">Ahri <span>Mid</span></div>
+        <dl>
+          <div><dt>Rune principale et sorts</dt><dd><img src="https://ddragon.leagueoflegends.com/cdn/img/perk-images/Styles/Domination/Electrocute/Electrocute.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerFlash.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/SummonerDot.png" loading="lazy" alt=""><span>Électrocution</span></dd></div>
+          <div><dt>Objets de départ</dt><dd><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/1056.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/2003.png" loading="lazy" alt=""></dd></div>
+          <div><dt>Ordre de build</dt><dd><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/6655.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3020.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3157.png" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/3089.png" loading="lazy" alt=""></dd></div>
+        </dl>
+        <div class="sent"><svg class="i"><use href="#i-check"/></svg>Runes importées dans le client</div>
+      </div>
+      <div class="card">
+        <div class="card-head">Compétences <span>niveaux 1 à 18</span></div>
+        <div class="levels">
+          <div><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriQ.png" loading="lazy" alt=""><i style="--n:1">1</i><i style="--n:4">4</i><i style="--n:5">5</i><i style="--n:7">7</i><i style="--n:9">9</i></div>
+          <div><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriW.png" loading="lazy" alt=""><i style="--n:2">2</i><i style="--n:8">8</i><i style="--n:10">10</i><i style="--n:12">12</i><i style="--n:13">13</i></div>
+          <div><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriE.png" loading="lazy" alt=""><i style="--n:3">3</i><i style="--n:14">14</i><i style="--n:15">15</i><i style="--n:17">17</i><i style="--n:18">18</i></div>
+          <div class="ult"><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriR.png" loading="lazy" alt=""><i style="--n:6">6</i><i style="--n:11">11</i><i style="--n:16">16</i></div>
+        </div>
+      </div>
+    </div></div>
+    <p class="caption">Build d'exemple. Dans l'app, les choix viennent des parties classées Solo/Duo collectées par Trackr, avec leur winrate.</p>
+  </div>
+</section>
+
+<section id="en-jeu">
+  <div class="wrap">
+    <div class="split">
+      <h2>Les timers et l'or, <em>pendant ta partie</em></h2>
+      <p class="aside"><svg class="i"><use href="#i-monitor"/></svg><span>Une fenêtre à part, en lecture seule : rien n'est injecté dans le jeu. En classée, en normale Draft et en partie personnalisée.</span></p>
     </div>
-    <div class="panel">
-      <div class="ov-head"><span>Ton équipe</span><span>Champ select</span></div>
-      <div class="player"><div class="av">Vi</div><div><div class="pname">Toi</div><div class="prank">Émeraude I · Maîtrise 6</div></div><div class="wr good">57%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Ja</div><div><div class="pname">Joueur 2</div><div class="prank">Platine I · Maîtrise 4</div></div><div class="wr">50%<span>10 dernières</span></div></div>
-      <div class="player"><div class="av">Ka</div><div><div class="pname">Joueur 3</div><div class="prank">Émeraude III · Maîtrise 7</div></div><div class="wr good">64%<span>10 dernières</span></div></div>
-    </div>
+    <div class="win" role="img" aria-label="Aperçu de l'overlay en jeu : timers des objectifs, repères de ton rang, écart d'or, prochain objet et compétence à monter, avec des données d'exemple."><div class="win-in game">
+      <div class="hud timers"><span><svg class="i"><use href="#i-dragon"/></svg>Dragon <b>1:41</b></span><span><svg class="i"><use href="#i-herald"/></svg>Herald <b>3:20</b></span><span><svg class="i"><use href="#i-baron"/></svg>Baron <b>8:14</b></span></div>
+      <div class="hud bench"><h3>Benchmarking</h3><p>CSM <span><b>7,4</b> / 6,8</span></p><p>GPM <span><b>431</b> / 402</span></p><p>KP% <span><b>52 %</b> / 48 %</span></p><p>VISION <span><b>14</b> / 17</span></p></div>
+      <div class="hud gold"><h3>Gold diff</h3><p>En poche <b>1 320</b></p><p>Équipe <b class="up">+1 850</b></p><p>Lane <b class="down">-240</b></p></div>
+      <div class="hud next"><h3>Build</h3><div><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/item/4645.png" loading="lazy" alt=""><span><b>Flamme-ombre</b><small>Assez d'or pour l'acheter</small></span></div></div>
+      <div class="hud keys"><span class="on"><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriQ.png" loading="lazy" alt=""><b>A</b></span><span><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriW.png" loading="lazy" alt=""><b>Z</b></span><span><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriE.png" loading="lazy" alt=""><b>E</b></span><span><img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/spell/AhriR.png" loading="lazy" alt=""><b>R</b></span></div>
+    </div></div>
+    <p class="caption">Aperçu avec des chiffres d'exemple.</p>
+    <dl class="terms">
+      <div><dt>Objectifs</dt><dd>Le retour du dragon, du Héraut et du Baron</dd></div>
+      <div><dt>Repères de ton rang</dt><dd>Tes CS et ton or, face aux joueurs de ton rang</dd></div>
+      <div><dt>Prochain objet</dt><dd>Sa recette, et ce que tu peux déjà payer</dd></div>
+      <div><dt>Compétence à monter</dt><dd>Elle brille sur ta barre de sorts au level up</dd></div>
+    </dl>
   </div>
 </section>
 
 <section id="tableau-de-bord">
-  <div class="wrap stack">
-    <div class="text">
-      <h2>Ta forme en un coup d'œil.</h2>
-      <p>Le tableau de bord prend la couleur de ton rang et suit 8 indicateurs sur tes 10, 20 ou 30 dernières parties, chacun avec sa courbe et l'écart avec la période précédente.</p>
-      <ul>
-        <li>Une note sur 100 et une lettre, de S+ à C, pour chaque partie</li>
-        <li>KDA, CS et or par minute, participation, dégâts, vision, morts</li>
-        <li>Le détail d'une partie : lane à 15 min, déroulé, compétences, runes</li>
-        <li>Un filtre par file pour ne garder que tes parties classées</li>
-      </ul>
-    </div>
-    <img class="shot" src="tableau-de-bord.jpg" width="1600" height="860" loading="lazy" alt="Tableau de bord de Trackr : en-tête du compte aux couleurs du rang, 8 indicateurs avec leur courbe, et les parties récentes notées sur 100.">
-  </div>
-</section>
-
-<section id="fin-de-partie">
-  <div class="wrap split rev">
-    <div class="text">
-      <h2>Ton bilan dès que la partie se termine.</h2>
-      <p>À la fin de chaque game, Trackr te montre ce que tu as gagné ou perdu et comment tu progresses sur la session.</p>
-      <ul>
-        <li>LP gagnés ou perdus sur la partie</li>
-        <li>Graphique de progression</li>
-        <li>Winrate de la session</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <div class="lp-big">+19 LP</div>
-      <div class="lp-sub">Victoire · Émeraude I, 62 LP</div>
-      <svg class="chart" viewBox="0 0 400 140" role="img" aria-label="Progression des LP sur la session">
-        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-        <path d="M0 110 L60 96 L120 104 L180 72 L240 80 L300 48 L360 56 L400 30 L400 140 L0 140Z" fill="url(#g)"/>
-        <path d="M0 110 L60 96 L120 104 L180 72 L240 80 L300 48 L360 56 L400 30" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-        <circle cx="400" cy="30" r="5" fill="var(--accent)"/>
-      </svg>
-      <div class="stats"><div>5V · 2D<span>Session</span></div><div>71%<span>Winrate</span></div><div>+43 LP<span>Total</span></div></div>
-    </div>
-  </div>
-</section>
-
-<section id="builds">
-  <div class="wrap split rev">
-    <div class="text">
-      <h2>Le build qui gagne, un clic suffit.</h2>
-      <p>L'onglet Builds te montre, pour chaque champion et chaque rôle, les choix les plus joués, calculés sur les parties classées Solo/Duo collectées par Trackr.</p>
-      <ul>
-        <li>Winrate, taux de bannissement, matchups favorables et difficiles, meilleures synergies</li>
-        <li>Objets de départ, ordre de build et bottes avec taux de victoire</li>
-        <li>Runes, sorts d'invocateur et ordre des compétences niveau par niveau</li>
-        <li>Import des runes et création du set d'objets directement dans le client</li>
-        <li>Option : import automatique des runes dès que ton champion est verrouillé</li>
-      </ul>
-    </div>
-    <div class="panel" aria-label="Exemple de page de build (données d'illustration)">
-      <div class="bm-tabs"><span class="on">Mid</span><span>Top</span><span>ADC</span></div>
-      <div class="bm-title">Ordre de build</div>
-      <div class="bm-row best"><span class="bm-ico"><i></i><em>›</em><i></i><em>›</em><i></i></span><span><b>56 %</b> V · 24 %</span></div>
-      <div class="bm-title">Runes</div>
-      <div class="bm-row best"><span class="bm-ico"><i></i><b>Électrocution</b></span><span><b>54 %</b> V · 61 %</span></div>
-      <div class="bm-title">Compétences</div>
-      <div class="bm-grid"><span class="l">Q</span><span class="on">1</span><span class=""></span><span class=""></span><span class="on">4</span><span class="on">5</span><span class=""></span><span class="on">7</span><span class=""></span><span class="on">9</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="l">W</span><span class=""></span><span class="on">2</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">8</span><span class=""></span><span class="on">10</span><span class=""></span><span class="on">12</span><span class="on">13</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="l">E</span><span class=""></span><span class=""></span><span class="on">3</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">14</span><span class="on">15</span><span class=""></span><span class="on">17</span><span class="on">18</span><span class="l">R</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">6</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">11</span><span class=""></span><span class=""></span><span class=""></span><span class=""></span><span class="on">16</span><span class=""></span><span class=""></span></div>
-    </div>
-  </div>
-</section>
-
-<section id="classement">
   <div class="wrap">
-    <h2>Le classement et les pros, sans quitter l'app.</h2>
-    <p class="lead">Regarde où en sont les meilleurs joueurs et ce que jouent les pros en SoloQ, mis à jour par Trackr.</p>
-    <div class="duo">
-      <figure>
-        <img class="shot" src="classement.jpg" width="1600" height="860" loading="lazy" alt="Page Classement : podium des trois premiers joueurs Challenger d'EUW avec leurs LP et leur winrate, puis le début de la liste avec l'écart en LP et le bilan.">
-        <figcaption><b>Classement.</b> Les meilleurs joueurs classés de ta région en Challenger, Grand Maître et Maître, en Solo/Duo et en Flex, avec l'écart en LP entre chaque place.</figcaption>
-      </figure>
-      <figure>
-        <img class="shot" src="pros.jpg" width="1600" height="860" loading="lazy" alt="Page Pros : une carte par joueur pro avec son équipe, son rôle, ses LP et les champions joués.">
-        <figcaption><b>Pros.</b> Les joueurs pros, leurs comptes SoloQ et les champions qu'ils y jouent, filtrables par rôle.</figcaption>
-      </figure>
+    <div class="score">
+      <div>
+        <h2>Chaque partie, <em>notée sur 100</em></h2>
+        <p class="lead">KDA, dégâts, CS, vision et résultat, pesés selon ton poste : un support n'est pas jugé sur ses CS. La note devient une lettre, de C à S+.</p>
+      </div>
+      <div>
+        <div class="gauge" id="gauge" style="--v:71;--tone:var(--win)">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84"/><circle class="value" cx="100" cy="100" r="84"/></svg>
+          <output><b>71</b><span>S</span></output>
+        </div>
+        <p class="verdict" id="verdict" aria-live="polite">Une très bonne partie.</p>
+        <div class="grades" role="group" aria-label="Exemples de notes">
+          <button type="button" aria-pressed="false" data-score="29" data-tone="--muted" data-text="Une partie à oublier.">C</button>
+          <button type="button" aria-pressed="false" data-score="44" data-tone="--soft" data-text="Une partie moyenne.">B</button>
+          <button type="button" aria-pressed="false" data-score="56" data-tone="--ally" data-text="Une partie solide.">A</button>
+          <button type="button" aria-pressed="true" data-score="71" data-tone="--win" data-text="Une très bonne partie.">S</button>
+          <button type="button" aria-pressed="false" data-score="91" data-tone="--gold" data-text="Tu as porté la partie.">S+</button>
+        </div>
+      </div>
     </div>
+    <div class="win"><div class="win-in"><img class="full" src="tableau-de-bord.jpg" width="1600" height="860" loading="lazy" alt="Tableau de bord de Trackr : en-tête du compte aux couleurs du rang, 8 indicateurs avec leur courbe, et les parties récentes notées sur 100."></div></div>
+  </div>
+</section>
+
+<section id="clips">
+  <div class="wrap">
+    <div class="split">
+      <h2>Tes meilleurs moments, <em>filmés tout seuls</em></h2>
+      <p class="aside"><svg class="i"><use href="#i-film"/></svg><span>Active la capture une fois. Trackr découpe ensuite chaque moment, et les vidéos restent sur ton PC.</span></p>
+    </div>
+  </div>
+  <div class="reel" id="reel">
+    <ul>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Katarina_0.jpg" loading="lazy" alt="">Penta kill</li>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/LeeSin_0.jpg" loading="lazy" alt="">First Blood</li>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Jinx_0.jpg" loading="lazy" alt="">Ace</li>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Yasuo_0.jpg" loading="lazy" alt="">Quadra kill</li>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Thresh_0.jpg" loading="lazy" alt="">Assist</li>
+      <li><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Zed_0.jpg" loading="lazy" alt="">Triple kill</li>
+    </ul>
+  </div>
+  <button class="btn alt pause" type="button" id="reel-pause">Arrêter le défilement</button>
+  <div class="wrap">
+    <div class="win" role="img" aria-label="Aperçu du lecteur de clips : trajet de la souris et clics dessinés sur la vidéo, repères de la partie et mesures de la souris, avec des données d'exemple."><div class="win-in">
+      <div class="win-head"><b>Ta souris, rejouée sur le clip</b><span>Lee Sin, Normale Draft</span></div>
+      <div class="player">
+        <div>
+          <div class="video"><svg viewBox="0 0 640 340" preserveAspectRatio="xMidYMid slice"><path d="M70 262C118 214 134 250 176 206S238 110 292 138s38 96 92 82 60-92 118-98 66 50 84 78" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.5" stroke-linecap="round"/><g fill="#5aa9f2"><circle cx="292" cy="138" r="8"/><circle cx="502" cy="122" r="8"/></g><g fill="#ff5c5c"><circle cx="70" cy="262" r="8"/><circle cx="176" cy="206" r="8"/><circle cx="384" cy="220" r="8"/></g><path d="m582 196 25 12.500-10.700 3.600L592.700 223z" fill="#fff"/></svg></div>
+          <div class="trackbar"><div><i style="--at:18%"></i><i class="dead" style="--at:31%"></i><i style="--at:42%"></i><i style="--at:64%"></i><i style="--at:79%"></i></div><p><span>13:02</span><span>31:47</span></p></div>
+        </div>
+        <div class="mouse">
+          <h3>Sur ce passage</h3>
+          <p>Clics droits <b>38</b></p>
+          <p>Clics gauches <b>9</b></p>
+          <p>Clics par seconde <b>3,1</b></p>
+          <p>Efficacité du trajet <b>74 %</b></p>
+        </div>
+      </div>
+    </div></div>
+    <p class="caption">Aperçu avec des chiffres d'exemple. Le relevé de la souris est désactivé par défaut et ne lit jamais le clavier.</p>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Et tout ce qui te fait gagner du temps.</h2>
-    <p class="lead">Des réglages à cocher une fois, puis Trackr s'en occupe.</p>
-    <div class="grid two">
-      <div class="panel"><h3>Acceptation automatique</h3><p>La partie est trouvée : Trackr accepte pour toi, sauf si tu as déjà répondu à la main.</p></div>
-      <div class="panel"><h3>Discord Rich Presence</h3><p>Ton statut Discord affiche la file, la sélection des champions et la partie, avec ton champion.</p></div>
-      <div class="panel"><h3>Overlay et clips</h3><p>Timers d'objectifs, écart de gold en jeu, et capture de tes meilleurs moments.</p></div>
-      <div class="panel"><h3>Aide aux compétences</h3><p>Au level up, la compétence à monter brille sur ta barre de sorts, selon l'ordre le plus joué sur ton champion.</p></div>
+    <h2>Et <em>tout le reste</em></h2>
+    <div class="tiles">
+      <article class="tile big" id="classement"><h3>Classement</h3><p>Challenger, Grand Maître et Maître de ta région, en Solo/Duo et en Flex.</p><img class="shot" src="classement.jpg" loading="lazy" alt=""></article>
+      <article class="tile wide"><h3>Pros</h3><p>Leurs comptes SoloQ et les champions qu'ils y jouent.</p><div class="shot pros" aria-hidden="true"></div></article>
+      <article class="tile"><h3>Champions</h3><p>La tier list du patch, par poste et par rang.</p><div class="faces row" aria-hidden="true"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Lux_0.jpg" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Darius_0.jpg" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Vi_0.jpg" loading="lazy" alt=""></div></article>
+      <article class="tile"><h3>Matchups</h3><p>Ton duel de lane : winrate, or et CS.</p><div class="faces duel" aria-hidden="true"><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Ahri_0.jpg" loading="lazy" alt=""><img src="https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/Zed_0.jpg" loading="lazy" alt=""></div></article>
+      <article class="tile wide" id="fin-de-partie"><h3>Fin de partie</h3><p style="max-width:22ch">Les LP gagnés ou perdus, et la courbe de ta session.</p><div class="lp" aria-hidden="true"><b>+19 LP</b><small>Exemple de victoire</small><svg viewBox="0 0 400 118" preserveAspectRatio="none"><path d="M0 98 60 84l60 8 60-32 60 8 60-32 60 8 40-26v100H0z" fill="#5865f2" fill-opacity=".2"/><path d="M0 98 60 84l60 8 60-32 60 8 60-32 60 8 40-26" fill="none" stroke="#8f99ff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div></article>
+      <article class="tile low"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><h3>Esport</h3><p>Le match du moment et le tableau du tournoi en cours.</p></article>
+      <article class="tile low"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><h3>Présence Discord</h3><p>Ta file et ton champion sur ton profil.</p></article>
+      <article class="tile low"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><h3>Acceptation automatique</h3><p>Partie trouvée, Trackr accepte pour toi.</p></article>
+      <article class="tile low"><svg class="i" aria-hidden="true"><use href="#i-clapper"/></svg><h3>Replays</h3><p>Tes fichiers .rofl, relancés dans le client.</p></article>
+      <article class="tile wide"><h3>Clair ou sombre</h3><p>Le thème suit ton PC si tu veux. L'interface existe en français et en anglais.</p><div class="themes" aria-hidden="true"><div><b>Aa</b><i>Victoire</i><i>Défaite</i></div><div class="day"><b>Aa</b><i>Victoire</i><i>Défaite</i></div></div></article>
     </div>
   </div>
 </section>
 
-<section id="installation">
-  <div class="wrap">
-    <h2>Installer Trackr en 4 étapes.</h2>
-    <p class="lead">Aucun compte, aucune configuration technique.</p>
+<div class="wrap">
+  <div class="info">
+    <div>
+      <h2 class="sub" id="news-title">Les dernières nouveautés</h2>
+      <ul class="news" id="news"><li>Chaque version a sa page, avec tout ce qui change.</li></ul>
+      <a class="more" href="notes/">Toutes les versions</a>
+    </div>
+    <div class="specs">
+      <h3>En bref</h3>
+      <p>Windows <b>10 et 11</b></p>
+      <p>Mac et Linux <b>Pas disponible</b></p>
+      <p>Prix <b>Gratuit, sans publicité</b></p>
+      <p>Compte à créer <b>Aucun</b></p>
+      <p>Mises à jour <b>Automatiques</b></p>
+    </div>
+  </div>
+
+  <section id="installation">
+    <h2 class="sub">Installer Trackr</h2>
     <ol class="steps">
-      <li><b>Télécharge l'installateur</b> <code>Trackr-Setup-x.y.z.exe</code> depuis la <a href="https://github.com/KIZAFOX/trackr/releases/latest" target="_blank" rel="noreferrer">dernière release</a>.</li>
-      <li><b>Lance-le</b>, choisis le dossier d'installation et le style de « Partie en cours » (Duel, Cartes ou Tableau), puis clique sur Installer.</li>
-      <li><b>Ouvre Trackr</b> depuis le menu Démarrer et laisse le client League of Legends ouvert : le compte et les phases de jeu sont détectés automatiquement.</li>
-      <li><b>Active les options</b> qui t'intéressent dans les réglages : import automatique des runes, acceptation automatique, Discord.</li>
+      <li><b>Télécharge l'installateur</b> <code>Trackr-Setup-x.y.z.exe</code> depuis la <a href="https://github.com/KIZAFOX/trackr/releases/latest" target="_blank" rel="noreferrer">dernière version</a>.</li>
+      <li><b>Lance-le</b> Choisis le dossier et le style de la page « Partie en cours » : Duel, Cartes ou Tableau.</li>
+      <li><b>Ouvre Trackr</b> Laisse le client League ouvert : ton compte et tes parties sont détectés tout seuls.</li>
+      <li><b>Coche tes options</b> Import des runes, acceptation automatique, clips, Discord : tout est dans les réglages.</li>
     </ol>
-    <p class="note">Windows peut afficher un avertissement au premier lancement : télécharge toujours Trackr depuis la page de release officielle. Les mises à jour se font ensuite depuis l'application, avec le bouton « Mettre à jour Trackr ». Un souci ? Les journaux sont dans <code>%APPDATA%\Trackr\logs</code>.</p>
-  </div>
-</section>
+    <p class="warn">Windows peut afficher un avertissement au premier lancement : télécharge toujours Trackr depuis la page officielle des versions. Un souci ? Les journaux sont dans <code>%APPDATA%\Trackr\logs</code>.</p>
+  </section>
 
-<section>
-  <div class="wrap">
-    <h2>Simple à installer, simple à garder à jour.</h2>
-    <p class="lead">Un exécutable, aucun compte à créer.</p>
-    <div class="grid">
-      <div class="panel"><h3>Installation en un clic</h3><p>Télécharge l'exe, lance-le, et Trackr se connecte au client League of Legends.</p></div>
-      <div class="panel"><h3>Mises à jour automatiques</h3><p>Chaque nouvelle version se télécharge et s'installe toute seule.</p></div>
-      <div class="panel"><h3>Expérience claire</h3><p>Pensé pour un coup d'œil entre deux parties : l'essentiel en gros, le détail à un clic.</p></div>
+  <section id="questions">
+    <h2 class="sub">Questions</h2>
+    <div class="qa">
+<details><summary>Trackr est-il gratuit ?</summary><p>Oui, entièrement. Pas d'abonnement, pas de version payante, pas de publicité.</p></details>
+<details><summary>Est-ce que je risque un ban ?</summary><p>Trackr reste en lecture seule vis-à-vis du jeu : il lit le client League sur ton PC et les API officielles de Riot, sans injection ni lecture de la mémoire du jeu, et il ne joue jamais à ta place. Aucun outil tiers ne peut promettre l'absence de sanction : Riot reste seul juge de ses règles.</p></details>
+<details><summary>Trackr est-il approuvé par Riot Games ?</summary><p>Non. Trackr est un projet indépendant, ni approuvé ni sponsorisé par Riot Games.</p></details>
+<details><summary>Sur quels systèmes Trackr fonctionne-t-il ?</summary><p>Windows 10 et 11. Il n'y a pas de version Mac ni Linux.</p></details>
+<details><summary>Windows affiche un avertissement au lancement de l'installateur</summary><p>C'est SmartScreen : Trackr n'a pas encore de certificat de signature reconnu par Windows. Clique sur « Informations complémentaires » puis « Exécuter quand même ». Télécharge toujours l'installateur depuis la <a href="https://github.com/KIZAFOX/trackr/releases/latest">page des versions officielle</a>.</p></details>
+<details><summary>Ai-je besoin d'une clé Riot API ?</summary><p>Non, Trackr ne t'en demande pas. Le tableau de bord, l'historique, les builds et l'essentiel de l'app fonctionnent sans clé. Les rangs et maîtrises détaillés des autres joueurs ne sont pas affichés.</p></details>
+<details><summary>L'overlay ne s'affiche pas en jeu</summary><p>Passe League en « Sans bordure » dans les paramètres vidéo du jeu : en plein écran, aucune fenêtre ne peut s'afficher par-dessus.</p></details>
+<details><summary>Comment mettre Trackr à jour ?</summary><p>Trackr télécharge les nouvelles versions tout seul ; clique ensuite sur « Redémarrer » dans Réglages → Général pour l'installer. Ce qui change à chaque version est dans les <a href="notes/">notes de version</a>.</p></details>
+<details><summary>Où sont mes données ?</summary><p>Sur ton PC, dans <code>%APPDATA%\Trackr</code>. Tu vois leur taille et tu peux les effacer dans Réglages → Données et stockage. Le détail est dans la <a href="aide/confidentialite.html">politique de confidentialité</a>.</p></details>
+<details><summary>Comment couper les statistiques d'usage ?</summary><p>Réglages → Général → Statistiques d'usage anonymes. Ce qu'elles contiennent est décrit dans la <a href="aide/confidentialite.html">politique de confidentialité</a>.</p></details>
     </div>
-  </div>
-</section>
+  </section>
+</div>
 
-<section class="dl" id="telecharger">
+<section class="end center" id="telecharger">
   <div class="wrap">
-    <h2>Lance Trackr avant ta prochaine game.</h2>
-    <p class="lead">Windows 10 et 11.</p>
+    <h2>Lance Trackr <em>avant ta prochaine game</em></h2>
+    <p class="lead">Gratuit, pour Windows 10 et 11.</p>
     <div class="cta">
-      <a class="btn" href="https://github.com/KIZAFOX/trackr/releases/latest" target="_blank" rel="noreferrer">Télécharger la dernière version</a>
-      <a class="btn ghost" href="https://github.com/KIZAFOX/trackr/issues" target="_blank" rel="noreferrer">Proposer une idée</a>
+      <a class="btn" href="https://github.com/KIZAFOX/trackr/releases/latest"><svg class="i"><use href="#i-download"/></svg>Télécharger pour Windows</a>
+      <a class="btn alt" href="https://github.com/KIZAFOX/trackr/issues" target="_blank" rel="noreferrer">Proposer une idée</a>
     </div>
-    <p class="dl-links">Ce qui a changé : les <a href="notes/">notes de version</a>. Une question, un bug : le <a href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer">serveur Discord</a>.</p>
+    <p class="after">Une question, un bug ? Le <a href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer">serveur Discord</a> est là pour ça.</p>
   </div>
 </section>
+</main>
+
+<aside class="dock" id="dock" aria-label="Téléchargement" inert>
+  <div><b>Trackr</b> <span>Gratuit</span></div>
+  <a class="btn" href="https://github.com/KIZAFOX/trackr/releases/latest"><svg class="i"><use href="#i-download"/></svg>Télécharger</a>
+</aside>
 
 <footer>
   <div class="wrap">
     <div class="foot-grid">
-      <a class="foot-brand" href="#top" aria-label="Trackr, haut de page"><img src="logo.png" alt=""></a>
+      <div class="foot-about">
+        <a class="brand foot-brand" href="#top"><img src="logo.png" alt="" width="30" height="30">Trackr</a>
+        <p>L'application Windows gratuite qui t'accompagne du champ select au dernier clip.</p>
+        <div class="socials">
+          <a class="btn alt discord-btn" href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+          <a class="icon-btn" href="https://x.com/TrackrGG" target="_blank" rel="noreferrer" aria-label="Trackr sur X (@TrackrGG)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+          <a class="icon-btn" href="https://github.com/KIZAFOX/trackr" target="_blank" rel="noreferrer" aria-label="Trackr sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        </div>
+      </div>
       <div class="foot-col">
         <h3>Découvrir</h3>
         <ul>
           <li><a href="#champ-select">Champ select</a></li>
-          <li><a href="#tableau-de-bord">Tableau de bord</a></li>
           <li><a href="#builds">Builds</a></li>
+          <li><a href="#tableau-de-bord">Tableau de bord</a></li>
           <li><a href="#classement">Classement</a></li>
         </ul>
       </div>
@@ -399,80 +727,112 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--border);padd
           <li><a href="aide/mentions-legales.html">Mentions légales</a></li>
         </ul>
       </div>
-      <div class="foot-col">
-        <h3>Communauté</h3>
-        <a class="discord-btn" href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Rejoindre le Discord</a>
-        <div class="socials">
-          <a href="https://discord.gg/R3EUfGbyjA" target="_blank" rel="noreferrer" aria-label="Serveur Discord de Trackr"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
-          <a href="https://x.com/TrackrGG" target="_blank" rel="noreferrer" aria-label="Trackr sur X (@TrackrGG)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
-          <a href="https://github.com/KIZAFOX/trackr" target="_blank" rel="noreferrer" aria-label="Trackr sur GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
-        </div>
-      </div>
     </div>
-    <div class="foot-line">Trackr · par <a class="footer-name" href="https://twitter.com/KIZAFOX" target="_blank" rel="noreferrer">KIZAFOX</a> · gratuit à 100 %</div>
-    <p class="legal">Trackr n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de personnes officiellement impliquées dans la production ou la gestion de League of Legends. League of Legends et Riot Games sont des marques ou des marques déposées de Riot Games, Inc.</p>
+    <div class="foot-line">
+      <p class="legal">Trackr n'est pas approuvé par Riot Games et ne reflète pas les opinions de Riot Games ni de personnes officiellement impliquées dans la production ou la gestion de League of Legends. League of Legends et Riot Games sont des marques ou des marques déposées de Riot Games, Inc.</p>
+      <span>Trackr, par <a class="footer-name" href="https://twitter.com/KIZAFOX" target="_blank" rel="noreferrer">KIZAFOX</a></span>
+    </div>
   </div>
-  <div class="wordmark" aria-hidden="true">TRACKR</div>
 </footer>
 
 <script>
-const canvas=document.getElementById('cursor-network');
-const ctx=canvas.getContext('2d');
-const points=[];
-const pointer={x:innerWidth/2,y:innerHeight/2};
-const C='60,140,255';
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function setup(){
-  const ratio=devicePixelRatio||1;
-  canvas.width=innerWidth*ratio;canvas.height=innerHeight*ratio;
-  canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-}
-function build(){
-  points.length=0;
-  const n=Math.min(42,Math.max(20,Math.floor(innerWidth*innerHeight/28000)));
-  for(let i=0;i<n;i++)points.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.7,vy:(Math.random()-.5)*.7,size:Math.random()*2+1.3});
-}
-function frame(){
-  ctx.clearRect(0,0,innerWidth,innerHeight);
-  for(const p of points){
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0||p.x>innerWidth)p.vx*=-1;
-    if(p.y<0||p.y>innerHeight)p.vy*=-1;
-    const dx=pointer.x-p.x,dy=pointer.y-p.y,d=Math.hypot(dx,dy);
-    if(d<180){const f=(180-d)/180;p.x-=dx*.025*f;p.y-=dy*.025*f}
-    ctx.beginPath();ctx.fillStyle=`rgba(${C},.7)`;ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+// Dernière version publiée (notes/versions.json, tenu à jour par le bot Discord).
+fetch('notes/versions.json').then((r) => (r.ok ? r.json() : null)).then((data) => {
+  const last = data && Array.isArray(data.entries) && data.entries[0];
+  if (!last || !last.version) return;
+  const day = new Date(last.date + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const link = document.createElement('a');
+  link.href = 'notes/' + last.path.split('/').pop();
+  link.textContent = 'version ' + last.version;
+  $('release').replaceChildren('Gratuit, ', link, ', sortie le ' + day);
+  $('foot-version').textContent = last.version;
+  if (!(last.highlights || []).length) return;
+  $('news-title').textContent = 'Nouveau dans la ' + last.version;
+  $('news').replaceChildren(...last.highlights.map((text) => {
+    const item = document.createElement('li');
+    item.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>';
+    item.append(text);
+    return item;
+  }));
+}).catch(() => {});
+
+// Onglets sous la fenêtre du haut : flèches gauche et droite, comme dans l'app.
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(tab) {
+  for (const other of tabs) {
+    const on = other === tab;
+    const panel = $(other.getAttribute('aria-controls'));
+    other.setAttribute('aria-selected', on);
+    other.tabIndex = on ? 0 : -1;
+    panel.hidden = !on;
+    const video = panel.querySelector('video');
+    if (video && !on) video.pause();
+    if (video && on && !calm) video.play().catch(() => {});
   }
-  for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
-    const a=points[i],b=points[j],d=Math.hypot(a.x-b.x,a.y-b.y);
-    if(d<110){ctx.beginPath();ctx.strokeStyle=`rgba(${C},${(1-d/110)*.28})`;ctx.lineWidth=1;ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
-  }
-  const g=ctx.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,140);
-  g.addColorStop(0,`rgba(${C},.28)`);g.addColorStop(.3,`rgba(${C},.14)`);g.addColorStop(1,`rgba(${C},0)`);
-  ctx.beginPath();ctx.fillStyle=g;ctx.arc(pointer.x,pointer.y,140,0,Math.PI*2);ctx.fill();
-  requestAnimationFrame(frame);
 }
-addEventListener('pointermove',e=>{pointer.x=e.clientX;pointer.y=e.clientY});
-addEventListener('resize',()=>{setup();build()});
-setup();build();
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(frame);
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => openTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    openTab(next);
+    next.focus();
+  });
+});
 
-// Dernière version publiée (notes/versions.json, tenu à jour par le bot Discord) : lien du haut et pastille du pied de page.
-fetch('notes/versions.json').then(r=>r.ok?r.json():null).then(m=>{
-  const last=m&&Array.isArray(m.entries)&&m.entries[0];
-  if(!last)return;
-  const pill=document.getElementById('release-pill');
-  pill.href='notes/'+last.path.split('/').pop();
-  const names=(last.highlights||[]).slice(0,2).join(', ');
-  pill.querySelector('span').textContent=last.title+(names?' : '+names:'');
-  if(last.version)document.getElementById('foot-version').textContent=last.version;
-}).catch(()=>{});
-
-const reel=document.querySelector('.reel');
-if(reel&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  new IntersectionObserver(([e])=>{if(e.isIntersecting)reel.play().catch(()=>{});else reel.pause()},{threshold:.5}).observe(reel);
+// Le verbe le plus proche du milieu de l'écran s'allume.
+const verbs = [...document.querySelectorAll('.verbs li')];
+let queued = false;
+function lightVerb() {
+  queued = false;
+  const gap = (li) => { const box = li.getBoundingClientRect(); return Math.abs(box.top + box.height / 2 - innerHeight / 2); };
+  const near = verbs.reduce((best, li) => (gap(li) < gap(best) ? li : best));
+  verbs.forEach((li) => li.classList.toggle('on', li === near));
 }
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(lightVerb); } }, { passive: true });
+
+const grades = [...document.querySelectorAll('.grades button')];
+grades.forEach((button) => button.addEventListener('click', () => {
+  const { score, tone, text } = button.dataset;
+  const gauge = $('gauge');
+  gauge.style.setProperty('--v', score);
+  gauge.style.setProperty('--tone', `var(${tone})`);
+  gauge.querySelector('b').textContent = score;
+  gauge.querySelector('output span').textContent = button.textContent;
+  $('verdict').textContent = text;
+  grades.forEach((other) => other.setAttribute('aria-pressed', other === button));
+}));
+
+// Rangée de clips : une copie de la liste à la suite rend la boucle invisible.
+const reel = $('reel');
+const row = reel.querySelector('ul');
+const copies = [...row.children].map((li) => { const copy = li.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); return copy; });
+row.append(...copies);
+const pause = $('reel-pause');
+pause.hidden = calm;
+pause.addEventListener('click', () => {
+  pause.textContent = reel.classList.toggle('paused') ? 'Relancer le défilement' : 'Arrêter le défilement';
+});
+
+// La barre de téléchargement s'efface quand un gros bouton de téléchargement est déjà à l'écran.
+const seen = new Set();
+const watcher = new IntersectionObserver((entries) => {
+  for (const entry of entries) seen[entry.isIntersecting ? 'add' : 'delete'](entry.target);
+  $('dock').inert = seen.size > 0;
+});
+[$('hero-cta'), $('telecharger'), document.querySelector('footer')].forEach((el) => watcher.observe(el));
+
+const menu = document.querySelector('.menu');
+menu.addEventListener('click', (event) => { if (event.target.closest('a')) menu.open = false; });
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !menu.open) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
+});
 </script>
-
 </body>
 </html>
